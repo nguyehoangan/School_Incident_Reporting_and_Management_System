@@ -22,9 +22,9 @@ const TAI_KHOAN = [
   { khoa: 'binh', email: 'ktv.binh@hust.edu.vn',         ho_ten: 'Trần Văn Bình',  vai_tro: 'KY_THUAT_VIEN', ma_so: 'NV101',    sdt: '0912000101' },
   { khoa: 'hoa',  email: 'ktv.hoa@hust.edu.vn',          ho_ten: 'Lê Thị Hoa',     vai_tro: 'KY_THUAT_VIEN', ma_so: 'NV102',    sdt: '0912000102' },
   { khoa: 'duc',  email: 'ktv.duc@hust.edu.vn',          ho_ten: 'Phạm Minh Đức',  vai_tro: 'KY_THUAT_VIEN', ma_so: 'NV103',    sdt: '0912000103' },
-  { khoa: 'an',   email: 'an.nh225001@sis.hust.edu.vn',  ho_ten: 'Nguyễn Hoàng An', vai_tro: 'SINH_VIEN',    ma_so: '20225001', sdt: null },
-  { khoa: 'ha',   email: 'ha.tt225002@sis.hust.edu.vn',  ho_ten: 'Trần Thu Hà',    vai_tro: 'SINH_VIEN',     ma_so: '20225002', sdt: null },
-  { khoa: 'minh', email: 'minh.lv225003@sis.hust.edu.vn', ho_ten: 'Lê Văn Minh',   vai_tro: 'SINH_VIEN',     ma_so: '20225003', sdt: null },
+  { khoa: 'an',   email: 'an.nh2413937@sis.hust.edu.vn',  ho_ten: 'Nguyễn Hoàng An', vai_tro: 'SINH_VIEN',    ma_so: '202413937', sdt: null },
+  { khoa: 'nang',   email: 'nang.nc2412345@sis.hust.edu.vn',  ho_ten: 'Nguyễn Cường Năng',    vai_tro: 'SINH_VIEN',     ma_so: '202412345', sdt: null },
+  { khoa: 'bao', email: 'bao.nn2412346@sis.hust.edu.vn', ho_ten: 'Nguyễn Ngọc Bảo',   vai_tro: 'SINH_VIEN',     ma_so: '202412346', sdt: null },
 ];
 
 // Mục 7.1
