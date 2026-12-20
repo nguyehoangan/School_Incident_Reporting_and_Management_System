@@ -51,7 +51,16 @@ test.before(() => {
   kv.run(nd.binh.id, d3); kv.run(nd.duc.id, d3); kv.run(nd.hoa.id, c7);
 });
 
-test.after(() => fs.rmSync(THU_MUC_TAM, { recursive: true, force: true }));
+test.after(() => {
+  layCsdl().close(); // Windows không xóa được tệp CSDL đang mở
+  fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
+});
+
+// Mọi test dùng chung thiết bị tb.mc. Kết thúc các yêu cầu còn dở của test trước để mỗi test độc lập:
+// tình trạng thiết bị (mục 6.3) có xét các yêu cầu khác đang xử lý trên cùng thiết bị.
+test.beforeEach(() => {
+  layCsdl().exec("UPDATE yeu_cau SET trang_thai = 'HOAN_THANH' WHERE trang_thai NOT IN ('HOAN_THANH', 'TU_CHOI', 'DA_HUY')");
+});
 
 let soYC = 0;
 function taoYC({ sv = 'an', phong = phongD3, thietBi = tb.mc, mucDo = 'BINH_THUONG' } = {}) {
@@ -396,4 +405,41 @@ test('Cập nhật ghi chú cho SV chỉ khi Đang xử lý, có ghi lịch sử
   const moi = denTrangThai('MOI');
   tuChoiBoi(409, () => yeuCau.capNhatGhiChuSv(nd.ql, moi, 'abc'), moi);
   tuChoiBoi(403, () => yeuCau.capNhatGhiChuSv(nd.binh, ds, 'abc'));
+});
+
+// ================================================================ Mục 6.3: tình trạng thiết bị khi có nhiều yêu cầu / đã thanh lý
+test('6.3: nghiệm thu một yêu cầu không đưa thiết bị về Hoạt động khi yêu cầu trùng khác vẫn đang sửa', () => {
+  const a = denTrangThai('CHO_NGHIEM_THU');
+  const b = denTrangThai('DANG_SUA'); // BR-09: SV vẫn gửi trùng được
+  assert.equal(tinhTrangTB(), 'DANG_SUA');
+  lam(nd.ql, a, 'nghiemThu');
+  assert.equal(tinhTrangTB(), 'DANG_SUA', 'yêu cầu b còn đang sửa');
+  lam(nd.binh, b, 'baoKetQua', { ket_qua: 'KHAC_PHUC_TAI_CHO', dong: DONG_SUA });
+  lam(nd.ql, b, 'nghiemThu');
+  assert.equal(tinhTrangTB(), 'HOAT_DONG', 'không còn yêu cầu nào đang xử lý');
+});
+
+test('6.3: yêu cầu trùng đang chờ thay thế thì nghiệm thu yêu cầu kia để thiết bị Hỏng – chờ thay thế', () => {
+  const a = denTrangThai('CHUYEN_XU_LY', { ketQua: 'KHONG_KHAC_PHUC' });
+  const b = denTrangThai('CHO_NGHIEM_THU');
+  lam(nd.ql, b, 'nghiemThu');
+  assert.equal(tinhTrangTB(), 'CHO_THAY_THE');
+  lam(nd.ql, a, 'dong', { ket_qua_cuoi: 'Đã thay linh kiện', tinh_trang_thiet_bi: 'HOAT_DONG' });
+  assert.equal(tinhTrangTB(), 'HOAT_DONG');
+  assert.match(lichSuCuoi(a).noi_dung, /Thiết bị: Hoạt động/);
+});
+
+test('6.3: thiết bị đã thanh lý giữ nguyên khi yêu cầu được nghiệm thu / đóng (chỉ QL mở lại ở danh mục)', () => {
+  const db = layCsdl();
+  const a = denTrangThai('CHO_NGHIEM_THU');
+  db.prepare(`UPDATE thiet_bi SET tinh_trang = 'THANH_LY' WHERE id = ?`).run(tb.mc);
+  lam(nd.ql, a, 'nghiemThu');
+  assert.equal(tinhTrangTB(), 'THANH_LY', 'không được "sống lại" thành Hoạt động');
+
+  const c = denTrangThai('CHUYEN_XU_LY', { ketQua: 'KHONG_KHAC_PHUC' });
+  db.prepare(`UPDATE thiet_bi SET tinh_trang = 'THANH_LY' WHERE id = ?`).run(tb.mc);
+  lam(nd.ql, c, 'dong', { ket_qua_cuoi: 'Đã sửa ngoài', tinh_trang_thiet_bi: 'HOAT_DONG' });
+  assert.equal(tinhTrangTB(), 'THANH_LY');
+  assert.match(lichSuCuoi(c).noi_dung, /Thiết bị: Đã thanh lý/, 'lịch sử ghi đúng tình trạng thực tế');
+  db.prepare(`UPDATE thiet_bi SET tinh_trang = 'HOAT_DONG' WHERE id = ?`).run(tb.mc);
 });

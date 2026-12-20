@@ -56,7 +56,11 @@ test.before(async () => {
   goc = `http://127.0.0.1:${server.address().port}`;
 });
 
-test.after(() => { server.close(); fs.rmSync(THU_MUC_TAM, { recursive: true, force: true }); });
+test.after(() => {
+  server.close();
+  layCsdl().close(); // Windows không xóa được tệp CSDL đang mở
+  fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
+});
 
 // ---------------------------------------------------------------- Công cụ
 const dem = (sql, ...ts) => layCsdl().prepare(sql).get(...ts).n;

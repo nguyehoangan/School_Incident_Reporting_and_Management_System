@@ -7,7 +7,7 @@
 const { layCsdl } = require('../db');
 const { gioVN } = require('../lib/thoiGian');
 const { TINH_TRANG_THIET_BI } = require('../lib/hangSo');
-const { LoiNghiepVu } = require('./yeuCau');
+const { LoiNghiepVu, TRANG_THAI_KET_THUC } = require('./yeuCau');
 
 const TRONG = 'Mục này không được để trống';
 const MA_NHA = /^[A-Z0-9]{1,10}$/;
@@ -52,6 +52,15 @@ const soYeuCauCuaNha = (id) => dem('SELECT COUNT(*) n FROM yeu_cau y JOIN phong 
 const soYeuCauCuaPhong = (id) => dem('SELECT COUNT(*) n FROM yeu_cau WHERE phong_id = ?', id);
 const soYeuCauCuaLoai = (id) => dem('SELECT COUNT(*) n FROM yeu_cau WHERE loai_thiet_bi_id = ?', id);
 const soYeuCauCuaThietBi = (id) => dem('SELECT COUNT(*) n FROM yeu_cau WHERE thiet_bi_id = ?', id);
+
+// Mã các yêu cầu chưa kết thúc của một thiết bị. Khi còn yêu cầu như vậy, tình trạng thiết bị do yêu cầu tự cập nhật (mục 6.3),
+// nên QL không thanh lý / đổi tình trạng / chuyển phòng thiết bị ở danh mục được (tránh thiết bị đã thanh lý bị nghiệm thu về Hoạt động).
+function yeuCauChuaXongCuaThietBi(id) {
+  return layCsdl().prepare(`SELECT ma_yeu_cau FROM yeu_cau WHERE thiet_bi_id = ?
+                              AND trang_thai NOT IN (${TRANG_THAI_KET_THUC.map(() => '?').join(',')}) ORDER BY id`)
+    .all(id, ...TRANG_THAI_KET_THUC).map((r) => r.ma_yeu_cau);
+}
+const moTaYeuCauMo = (ds) => `còn ${ds.length} yêu cầu chưa kết thúc (${ds.join(', ')})`;
 
 const loiDaThamChieu = (ten, n, cachNgung = 'Ngừng sử dụng') =>
   quyTac(`Không xóa được ${ten}: đã có ${n} yêu cầu tham chiếu (BR-10). Chỉ có thể "${cachNgung}" để giữ lịch sử.`);
@@ -345,6 +354,16 @@ function kiemTraThietBi(body, tbCu = null) {
     loi.tinh_trang = `Phòng ${phong.ma_nha}-${phong.ma_phong} đang ngừng sử dụng, chỉ để được tình trạng Đã thanh lý`;
   }
 
+  // Thiết bị đang có yêu cầu chưa kết thúc: không đổi tay tình trạng / phòng đặt (tình trạng tự cập nhật theo mục 6.3)
+  if (tbCu && ((!loi.tinh_trang && tinhTrang !== tbCu.tinh_trang) || (!loi.phong_id && phongId !== tbCu.phong_id))) {
+    const ds = yeuCauChuaXongCuaThietBi(tbCu.id);
+    if (ds.length) {
+      const lyDo = `Thiết bị ${moTaYeuCauMo(ds)}`;
+      if (tinhTrang !== tbCu.tinh_trang) loi.tinh_trang = `${lyDo}: tình trạng tự cập nhật theo yêu cầu, không sửa tay được`;
+      if (phongId !== tbCu.phong_id) loi.phong_id = `${lyDo}: chưa chuyển phòng được`;
+    }
+  }
+
   if (Object.keys(loi).length) throw loiDuLieu(loi);
   return { ma, ten, loaiId, phongId, phong, modelHang, nam, nguon, hanBH, tinhTrang };
 }
@@ -375,6 +394,10 @@ function ngungThietBi(nguoiDung, id) {
   chiQuanLy(nguoiDung);
   const tb = layThietBi(id);
   if (tb.tinh_trang === 'THANH_LY') throw quyTac(`Thiết bị ${tb.ma_tai_san} đã ngừng sử dụng (đã thanh lý).`);
+  const ds = yeuCauChuaXongCuaThietBi(tb.id);
+  if (ds.length) {
+    throw quyTac(`Không ngừng sử dụng được thiết bị ${tb.ma_tai_san}: ${moTaYeuCauMo(ds)}. Hãy xử lý xong các yêu cầu đó trước (Đóng yêu cầu có thể chọn tình trạng Đã thanh lý).`);
+  }
   layCsdl().prepare(`UPDATE thiet_bi SET tinh_trang = 'THANH_LY' WHERE id = ?`).run(tb.id);
   return { id: tb.id, nhan: tb.ma_tai_san };
 }

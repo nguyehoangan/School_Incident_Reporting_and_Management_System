@@ -241,9 +241,26 @@ function giaoViec(ctx, ktvId, han, ghiChu) {
                   VALUES (?, ?, ?, ?, ?, ?, 1)`).run(ctx.yc.id, ktvId, ctx.nd.id, ctx.bayGio, han, ghiChu || null);
 }
 
-// Mục 6.3 / BR-11: chỉ khi yêu cầu gắn thiết bị cụ thể
+// Mục 6.3 / BR-11: chỉ khi yêu cầu gắn thiết bị cụ thể. Trả về tình trạng thiết bị sau khi cập nhật (null nếu không gắn thiết bị).
+//   - Thiết bị đã thanh lý thì giữ nguyên: chỉ QL "Mở lại" ở danh mục (Q04) mới đưa về Hoạt động.
+//   - Về "Hoạt động" nhưng thiết bị còn yêu cầu khác đang xử lý (BR-09 cho gửi trùng): lấy tình trạng theo các yêu cầu đó
+//     (có yêu cầu Chuyển xử lý theo phương án -> Hỏng – chờ thay thế; có yêu cầu đang sửa / chờ nghiệm thu -> Đang sửa).
+const TRANG_THAI_GIU_THIET_BI = ['DANG_SUA', 'CHO_NGHIEM_THU', 'CHUYEN_XU_LY'];
 function datTinhTrangThietBi(ctx, tinhTrang) {
-  if (ctx.yc.thiet_bi_id) ctx.db.prepare('UPDATE thiet_bi SET tinh_trang = ? WHERE id = ?').run(tinhTrang, ctx.yc.thiet_bi_id);
+  if (!ctx.yc.thiet_bi_id) return null;
+  const tb = ctx.db.prepare('SELECT tinh_trang FROM thiet_bi WHERE id = ?').get(ctx.yc.thiet_bi_id);
+  if (!tb) return null;
+  if (tb.tinh_trang === 'THANH_LY') return tb.tinh_trang;
+  let moi = tinhTrang;
+  if (moi === 'HOAT_DONG') {
+    const khac = ctx.db.prepare(`SELECT trang_thai FROM yeu_cau WHERE thiet_bi_id = ? AND id <> ?
+                                    AND trang_thai IN (${TRANG_THAI_GIU_THIET_BI.map(() => '?').join(',')})`)
+      .all(ctx.yc.thiet_bi_id, ctx.yc.id, ...TRANG_THAI_GIU_THIET_BI);
+    if (khac.some((r) => r.trang_thai === 'CHUYEN_XU_LY')) moi = 'CHO_THAY_THE';
+    else if (khac.length) moi = 'DANG_SUA';
+  }
+  ctx.db.prepare('UPDATE thiet_bi SET tinh_trang = ? WHERE id = ?').run(moi, ctx.yc.thiet_bi_id);
+  return moi;
 }
 
 // Ảnh JPG/PNG ≤ 5 MB, ≤ 3 tấm (BR-12). Trả về [{buffer, duoi}] hoặc ghi lỗi vào loi[truong].
@@ -494,10 +511,10 @@ const BANG_CHUYEN = {
       return { ketQua, soBienBan, tinhTrang };
     },
     thucHien(ctx, du) {
-      if (ctx.yc.thiet_bi_id) datTinhTrangThietBi(ctx, du.tinhTrang); // 6.3: QL chọn Hoạt động / Đã thanh lý
+      const tinhTrangSau = datTinhTrangThietBi(ctx, du.tinhTrang); // 6.3: QL chọn Hoạt động / Đã thanh lý
       return {
         noiDung: noiCau(`Đóng yêu cầu: ${du.ketQua}`, du.soBienBan && `Biên bản M.10 số ${du.soBienBan}`,
-          ctx.yc.thiet_bi_id && `Thiết bị: ${TINH_TRANG_THIET_BI[du.tinhTrang]}`),
+          tinhTrangSau && `Thiết bị: ${TINH_TRANG_THIET_BI[tinhTrangSau]}`),
         cot: { ket_qua_cuoi: du.ketQua, so_bien_ban_ban_giao: du.soBienBan || null, thoi_gian_hoan_thanh: ctx.bayGio },
       };
     },
@@ -623,7 +640,7 @@ function goiYKtv(yeuCauId) {
 }
 
 module.exports = {
-  LoiNghiepVu, ANH, MO_TA, TRANG_THAI_KET_THUC, TRANG_THAI_DANG_LAM, TINH_TRANG_SAU_CUNG, LY_DO_TOI_THIEU,
+  LoiNghiepVu, ANH, MO_TA, TRANG_THAI_KET_THUC, TRANG_THAI_DANG_LAM, TRANG_THAI_GIU_THIET_BI, TINH_TRANG_SAU_CUNG, LY_DO_TOI_THIEU,
   BANG_CHUYEN, TRANG_THAI_SUA_GHI_CHU_SV,
   layDanhMucChoForm, timYeuCauTrung, kiemTraYeuCauMoi, taoYeuCau, huyYeuCau,
   thucHienHanhDong, cacHanhDongHopLe, phanCongHienTai, capNhatGhiChuSv, goiYKtv,
