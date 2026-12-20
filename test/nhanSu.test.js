@@ -66,7 +66,10 @@ test.before(() => {
   kv.run(nd.binh.id, nha.D3); kv.run(nd.binh.id, nha.D5); kv.run(nd.duc.id, nha.D3);
 });
 
-test.after(() => fs.rmSync(THU_MUC_TAM, { recursive: true, force: true }));
+test.after(() => {
+  layCsdl().close(); // Windows không xóa được tệp CSDL đang mở
+  fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
+});
 
 function taoYC(maNha, mucDo = 'BINH_THUONG') {
   const db = layCsdl();

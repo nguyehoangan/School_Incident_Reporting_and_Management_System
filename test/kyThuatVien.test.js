@@ -60,6 +60,7 @@ test.after(() => {
   for (const a of layCsdl().prepare('SELECT duong_dan FROM anh_dinh_kem WHERE loai_anh = ?').all('SAU')) {
     fs.rmSync(path.join(GOC_DU_AN, a.duong_dan), { force: true }); // ảnh do test ghi vào uploads/yeu-cau
   }
+  layCsdl().close(); // Windows không xóa được tệp CSDL đang mở
   fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
 });
 

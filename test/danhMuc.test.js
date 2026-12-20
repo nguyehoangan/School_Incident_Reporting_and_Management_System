@@ -17,7 +17,7 @@ const { LoiNghiepVu, layDanhMucChoForm } = require('../services/yeuCau');
 
 const nd = {};
 let soYC = 0;
-let nhaD3; let phongD3; let loaiMC; let tbDaDung;
+let nhaD3; let phongD3; let loaiMC; let tbDaDung; let ycDaDung;
 
 const dem = (sql, ...ts) => layCsdl().prepare(sql).get(...ts).n;
 const tonTai = (bang, id) => !!layCsdl().prepare(`SELECT 1 FROM ${bang} WHERE id = ?`).get(id);
@@ -57,10 +57,13 @@ test.before(() => {
   loaiMC = db.prepare(`INSERT INTO loai_thiet_bi (ten_loai) VALUES ('Máy chiếu')`).run().lastInsertRowid;
   tbDaDung = db.prepare(`INSERT INTO thiet_bi (ma_tai_san, ten_thiet_bi, loai_thiet_bi_id, phong_id) VALUES ('MC-D3301-01', 'Máy chiếu', ?, ?)`)
     .run(loaiMC, phongD3).lastInsertRowid;
-  taoYeuCau({ trangThai: 'MOI', thietBi: tbDaDung });
+  ycDaDung = taoYeuCau({ trangThai: 'MOI', thietBi: tbDaDung });
 });
 
-test.after(() => fs.rmSync(THU_MUC_TAM, { recursive: true, force: true }));
+test.after(() => {
+  layCsdl().close(); // Windows không xóa được tệp CSDL đang mở
+  fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
+});
 
 function taoYeuCau({ trangThai = 'MOI', thietBi = null, phong = phongD3, loai = loaiMC, ketQua = null, phuongAn = null, ketQuaCuoi = null, tiepNhan = null, hoanThanh = null } = {}) {
   const db = layCsdl();
@@ -174,6 +177,10 @@ test('BR-10: không xóa được mục đã có yêu cầu tham chiếu, chỉ 
     /Ngừng sử dụng/,
   );
 
+  // Thiết bị còn yêu cầu chưa kết thúc thì chưa thanh lý được; xử lý xong yêu cầu (ở đây: từ chối) thì được
+  chan(() => dm.ngungThietBi(nd.ql, tbDaDung), 409, /chưa kết thúc/);
+  layCsdl().prepare(`UPDATE yeu_cau SET trang_thai = 'TU_CHOI' WHERE id = ?`).run(ycDaDung);
+
   // Thiết bị: "ngừng sử dụng" = Đã thanh lý, rồi mở lại được; vẫn không xóa được
   dm.ngungThietBi(nd.ql, tbDaDung);
   assert.equal(layCsdl().prepare('SELECT tinh_trang FROM thiet_bi WHERE id = ?').get(tbDaDung).tinh_trang, 'THANH_LY');
@@ -240,6 +247,37 @@ test('không ngừng nhà khi còn phòng đang dùng, không ngừng phòng khi
   chan(() => dm.moLaiNha(nd.ql, nha.id), 409, /đang sử dụng/);
   dm.moLaiPhong(nd.ql, phong.id);
   dm.moLaiThietBi(nd.ql, tb.id);
+});
+
+// Mục 6.3: khi thiết bị còn yêu cầu chưa kết thúc, tình trạng do yêu cầu tự cập nhật – QL không thanh lý / sửa tay ở danh mục
+test('thiết bị còn yêu cầu chưa kết thúc: không thanh lý, không đổi tay tình trạng / phòng; sửa thông tin khác vẫn được', () => {
+  const db = layCsdl();
+  const nha = dm.themNha(nd.ql, { ma_nha: 'D9', ten_nha: 'Nhà D9' }).id;
+  const phong = dm.themPhong(nd.ql, { nha_id: nha, ma_phong: '101' }).id;
+  const phongKhac = dm.themPhong(nd.ql, { nha_id: nha, ma_phong: '102' }).id;
+  const hopLe = { ma_tai_san: 'TV-D9101-01', ten_thiet_bi: 'TV', loai_thiet_bi_id: loaiMC, phong_id: phong };
+  const tb = dm.themThietBi(nd.ql, hopLe).id;
+  const yc = taoYeuCau({ trangThai: 'DANG_SUA', thietBi: tb, phong });
+  db.prepare(`UPDATE thiet_bi SET tinh_trang = 'DANG_SUA' WHERE id = ?`).run(tb);
+  const maYC = db.prepare('SELECT ma_yeu_cau FROM yeu_cau WHERE id = ?').get(yc).ma_yeu_cau;
+
+  chan(() => dm.ngungThietBi(nd.ql, tb), 409, new RegExp(`còn 1 yêu cầu chưa kết thúc \\(${maYC}\\)`));
+  assert.match(loiO(() => dm.suaThietBi(nd.ql, tb, { ...hopLe, tinh_trang: 'THANH_LY' })).tinh_trang, /tự cập nhật theo yêu cầu/);
+  assert.match(loiO(() => dm.suaThietBi(nd.ql, tb, { ...hopLe, tinh_trang: 'HOAT_DONG' })).tinh_trang, /tự cập nhật theo yêu cầu/);
+  assert.match(loiO(() => dm.suaThietBi(nd.ql, tb, { ...hopLe, phong_id: phongKhac })).phong_id, /chưa chuyển phòng/);
+  assert.equal(db.prepare('SELECT tinh_trang FROM thiet_bi WHERE id = ?').get(tb).tinh_trang, 'DANG_SUA');
+
+  // Giữ nguyên tình trạng (form gửi lại giá trị cũ hoặc bỏ trống) và phòng thì vẫn sửa được thông tin khác
+  dm.suaThietBi(nd.ql, tb, { ...hopLe, ten_thiet_bi: 'TV Samsung', tinh_trang: 'DANG_SUA' });
+  assert.equal(db.prepare('SELECT ten_thiet_bi FROM thiet_bi WHERE id = ?').get(tb).ten_thiet_bi, 'TV Samsung');
+  dm.suaThietBi(nd.ql, tb, { ...hopLe, model_hang: 'Samsung 55 inch' });
+  assert.equal(db.prepare('SELECT model_hang FROM thiet_bi WHERE id = ?').get(tb).model_hang, 'Samsung 55 inch');
+
+  // Yêu cầu kết thúc rồi thì QL thanh lý / chuyển phòng bình thường
+  db.prepare(`UPDATE yeu_cau SET trang_thai = 'HOAN_THANH' WHERE id = ?`).run(yc);
+  dm.suaThietBi(nd.ql, tb, { ...hopLe, phong_id: phongKhac, tinh_trang: 'HOAT_DONG' });
+  dm.ngungThietBi(nd.ql, tb);
+  assert.equal(db.prepare('SELECT tinh_trang FROM thiet_bi WHERE id = ?').get(tb).tinh_trang, 'THANH_LY');
 });
 
 test('mục ngừng sử dụng không hiện trong form S02 của SV, mục mới thì hiện', () => {

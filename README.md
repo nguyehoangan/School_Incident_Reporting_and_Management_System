@@ -18,7 +18,7 @@ Chạy lại `npm run seed` bất cứ lúc nào để đưa dữ liệu về ba
 
 ## Tài khoản mẫu
 
-Mật khẩu chung cho mọi tài khoản: **`123456`**
+Mật khẩu chung cho mọi tài khoản: **`123456`** (đặt mật khẩu khác bằng biến môi trường khi seed: `DEMO_PASSWORD=... npm run seed`).
 
 | Vai trò | Email | Họ tên | Trang đầu sau đăng nhập |
 |---|---|---|---|
@@ -26,11 +26,11 @@ Mật khẩu chung cho mọi tài khoản: **`123456`**
 | Kỹ thuật viên | `ktv.binh@hust.edu.vn` | Trần Văn Bình (phụ trách D3, D5) | Việc được giao |
 | Kỹ thuật viên | `ktv.hoa@hust.edu.vn` | Lê Thị Hoa (phụ trách D9, C7) | Việc được giao |
 | Kỹ thuật viên | `ktv.duc@hust.edu.vn` | Phạm Minh Đức (phụ trách TC, D3) | Việc được giao |
-| Sinh viên | `an.nh225001@sis.hust.edu.vn` | Nguyễn Hoàng An (20225001) | Yêu cầu của tôi |
-| Sinh viên | `ha.tt225002@sis.hust.edu.vn` | Trần Thu Hà (20225002) | Yêu cầu của tôi |
-| Sinh viên | `minh.lv225003@sis.hust.edu.vn` | Lê Văn Minh (20225003) | Yêu cầu của tôi |
+| Sinh viên | `an.nh2413937@sis.hust.edu.vn` | Nguyễn Hoàng An (202413937) | Yêu cầu của tôi |
+| Sinh viên | `nang.nc2412345@sis.hust.edu.vn` | Nguyễn Cường Năng (202412345) | Yêu cầu của tôi |
+| Sinh viên | `bao.nn2412346@sis.hust.edu.vn` | Nguyễn Ngọc Bảo (202412346) | Yêu cầu của tôi |
 
-Dữ liệu mẫu còn có 5 nhà (D3, D5, D9, C7, TC), 21 phòng, 93 thiết bị, 11 loại thiết bị và 26 yêu cầu ở đủ 8 trạng thái. Thiết bị dùng cho kịch bản demo SPEC 13.5 (`MC-D3301-01` máy chiếu D3-301, `DH-C7102-01` điều hòa C7-102) để ở trạng thái Hoạt động, chưa có yêu cầu nào.
+Dữ liệu mẫu còn có 5 nhà (D3, D5, D9, C7, TC), 21 phòng, 93 thiết bị, 11 loại thiết bị và 26 yêu cầu ở đủ 8 trạng thái. Thiết bị dùng cho kịch bản demo SPEC 13.5 (`MC-D3301-01` máy chiếu D3-301, `DH-C7102-01` điều hòa C7-102) để ở trạng thái Hoạt động, chưa có yêu cầu nào. Trong kịch bản đó, SV *An* dùng tài khoản `an.nh2413937@…`, SV *Hà* thay bằng `nang.nc2412345@…` (Nguyễn Cường Năng).
 
 ## Danh sách màn hình
 
@@ -70,10 +70,10 @@ npm test         # node --test test/*.test.js – mỗi tệp tự tạo CSDL t�
 
 | Tệp | Kiểm tra |
 |---|---|
-| `test/yeuCau.test.js` | Mọi dòng bảng chuyển trạng thái 5.1, chuyển trạng thái sai bị từ chối, BR-04/05/06/07/14, cập nhật thiết bị theo 6.3 |
+| `test/yeuCau.test.js` | Mọi dòng bảng chuyển trạng thái 5.1, chuyển trạng thái sai bị từ chối, BR-04/05/06/07/14, cập nhật thiết bị theo 6.3 (kể cả khi thiết bị có nhiều yêu cầu trùng hoặc đã thanh lý) |
 | `test/kyThuatVien.test.js` | K01, K02 qua HTTP: BR-04, bắt đầu kiểm tra, báo kết quả tại chỗ; **biên bản M.04 thiếu trường / thiếu biện pháp bị từ chối**, lưu đúng biện pháp được đánh dấu |
 | `test/soTiepNhanVaIn.test.js` | **Q06 chỉ lấy yêu cầu đã tiếp nhận** (bỏ Đã gửi, Từ chối, Đã hủy), lọc ngày / nhà, cột Ghi chú, CSV có BOM; quyền và nội dung các trang in M.01–M.04 |
-| `test/danhMuc.test.js`, `test/nhanSu.test.js`, `test/quanLyCsvc.test.js` | Danh mục CSVC (trùng mã, BR-10), tài khoản KTV và khu vực phụ trách, route Q03–Q05 |
+| `test/danhMuc.test.js`, `test/nhanSu.test.js`, `test/quanLyCsvc.test.js` | Danh mục CSVC (trùng mã, BR-10, không thanh lý / sửa tay tình trạng, phòng của thiết bị còn yêu cầu chưa kết thúc), tài khoản KTV và khu vực phụ trách, route Q03–Q05 |
 
 ## Cấu trúc
 

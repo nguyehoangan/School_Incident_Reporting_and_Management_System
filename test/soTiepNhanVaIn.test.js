@@ -53,6 +53,7 @@ test.before(async () => {
 
 test.after(() => {
   server.close();
+  layCsdl().close(); // Windows không xóa được tệp CSDL đang mở
   fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
 });
 
