@@ -418,8 +418,8 @@ select.o-nhap { appearance: auto; }
    Màn hình Quản lý (Q01, Q02) – bám design/mockups/Q01-*.png, Q01b-*.png, Q02-*.png
    ===================================================================== */
 :root {
-  --xanh-dam: #1f3a5f;      /* nút chính / tiêu đề khối của QL theo mockup */
-  --xanh-dam-dam: #152a46;
+  --xanh-dam: #890c25;      /* nút chính / tiêu đề khối (trước là xanh navy theo mockup, nay theo màu hmu.edu.vn) */
+  --xanh-dam-dam: #6e0a1e;
   --nen-xam: #f3f4f6;
   --tim: #7c4dcc;
   --cam: #c46a00;
@@ -491,7 +491,7 @@ body.nen-xam { background: var(--nen-xam); }
   height: 38px; padding: 6px 10px; border: 1px solid #cfd3da; border-radius: 6px; background: #fff;
   color: var(--chu); font: inherit; font-size: 14px;
 }
-.o-chon:focus, .o-chon:focus-within { outline: none; border-color: var(--xanh-dam); box-shadow: 0 0 0 2px rgba(31, 58, 95, .15); }
+.o-chon:focus, .o-chon:focus-within { outline: none; border-color: var(--xanh-dam); box-shadow: 0 0 0 2px rgba(137, 12, 37, .15); }
 .o-tim { width: 230px; }
 .khoang-ngay { display: inline-flex; align-items: center; gap: 6px; }
 .khoang-ngay input { border: 0; padding: 0; font: inherit; font-size: 14px; color: var(--chu); background: transparent; }
@@ -566,7 +566,7 @@ body.nen-xam { background: var(--nen-xam); }
 .chu-phu-nho { color: var(--chu-phu); font-size: 13px; white-space: nowrap; }
 
 .form-ql .o-nhap { margin-bottom: 4px; }
-.form-ql .o-nhap:focus, .hop-thoai .o-nhap:focus { border-color: var(--xanh-dam); box-shadow: 0 0 0 2px rgba(31, 58, 95, .15); }
+.form-ql .o-nhap:focus, .hop-thoai .o-nhap:focus { border-color: var(--xanh-dam); box-shadow: 0 0 0 2px rgba(137, 12, 37, .15); }
 .form-ql .co-loi .o-nhap, .hop-thoai .co-loi .o-nhap { border-color: var(--loi-chu); }
 .form-ql .hang-nut, .the-trang--xu-ly .hang-nut { margin-top: 12px; }
 .luoi-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; }
@@ -761,7 +761,7 @@ body.nen-xam { background: var(--nen-xam); }
 .form-dm .luoi-form { max-width: 820px; }
 .form-dm .o-nhap { background: #fff; }
 .form-dm .o-nhap[readonly] { background: var(--nen-phu); }
-.form-dm .o-nhap:focus { border-color: var(--xanh-dam); box-shadow: 0 0 0 2px rgba(31, 58, 95, .15); }
+.form-dm .o-nhap:focus { border-color: var(--xanh-dam); box-shadow: 0 0 0 2px rgba(137, 12, 37, .15); }
 .form-dm .co-loi .o-nhap { border-color: var(--loi-chu); }
 .form-dm .the-trang__tieu-de { margin-bottom: 12px; }
 .form-dm .hang-nut--phai { max-width: 820px; }
