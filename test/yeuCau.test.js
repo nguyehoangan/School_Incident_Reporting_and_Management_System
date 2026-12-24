@@ -31,13 +31,13 @@ test.before(() => {
     const id = themND.run(email, ten, vaiTro, khoa, trangThai).lastInsertRowid;
     nd[khoa] = { id, ho_ten: ten, vai_tro: vaiTro };
   };
-  tao('ql', 'ql@hust.edu.vn', 'Quản Lý', 'QUAN_LY');
-  tao('binh', 'binh@hust.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN');
-  tao('duc', 'duc@hust.edu.vn', 'Phạm Minh Đức', 'KY_THUAT_VIEN');
-  tao('hoa', 'hoa@hust.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN');
-  tao('khoa', 'khoa@hust.edu.vn', 'KTV Bị Khóa', 'KY_THUAT_VIEN', 'KHOA');
-  tao('an', 'an@sis.hust.edu.vn', 'Nguyễn Hoàng An', 'SINH_VIEN');
-  tao('ha', 'ha@sis.hust.edu.vn', 'Trần Thu Hà', 'SINH_VIEN');
+  tao('ql', 'ql@hmu.edu.vn', 'Quản Lý', 'QUAN_LY');
+  tao('binh', 'binh@hmu.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN');
+  tao('duc', 'duc@hmu.edu.vn', 'Phạm Minh Đức', 'KY_THUAT_VIEN');
+  tao('hoa', 'hoa@hmu.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN');
+  tao('khoa', 'khoa@hmu.edu.vn', 'KTV Bị Khóa', 'KY_THUAT_VIEN', 'KHOA');
+  tao('an', 'an@hmu.edu.vn', 'Đỗ Thu Trang', 'DON_VI_SU_DUNG');
+  tao('ha', 'ha@hmu.edu.vn', 'Trần Thu Hà', 'DON_VI_SU_DUNG');
 
   const d3 = db.prepare(`INSERT INTO toa_nha (ma_nha, ten_nha) VALUES ('D3', 'Nhà D3')`).run().lastInsertRowid;
   const c7 = db.prepare(`INSERT INTO toa_nha (ma_nha, ten_nha) VALUES ('C7', 'Nhà C7')`).run().lastInsertRowid;
@@ -51,14 +51,17 @@ test.before(() => {
   kv.run(nd.binh.id, d3); kv.run(nd.duc.id, d3); kv.run(nd.hoa.id, c7);
 });
 
-test.after(() => fs.rmSync(THU_MUC_TAM, { recursive: true, force: true }));
+test.after(() => {
+  try { layCsdl().close(); } catch { /* đã đóng */ }
+  fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
+});
 
 let soYC = 0;
 function taoYC({ sv = 'an', phong = phongD3, thietBi = tb.mc, mucDo = 'BINH_THUONG' } = {}) {
   const db = layCsdl();
   const t = '2026-01-01 08:00:00'; // thời điểm cũ để kiểm tra thoi_gian_cap_nhat có đổi
   const ma = `YC-2026-${String(++soYC).padStart(4, '0')}`;
-  const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, sinh_vien_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
+  const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, nguoi_de_nghi_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
                            trang_thai, thoi_gian_gui, thoi_gian_cap_nhat) VALUES (?, ?, ?, ?, ?, ?, 'Mô tả hư hỏng mẫu', 'MOI', ?, ?)`)
     .run(ma, nd[sv].id, phong, thietBi, loaiMC, mucDo, t, t).lastInsertRowid;
   db.prepare(`INSERT INTO lich_su_xu_ly (yeu_cau_id, nguoi_thuc_hien_id, tu_trang_thai, den_trang_thai, noi_dung, thoi_gian)
@@ -123,7 +126,7 @@ test('BANG_CHUYEN chép đúng 10 dòng của bảng 5.1', () => {
   const mong = [
     ['phanCong', 'MOI', 'DA_PHAN_CONG', 'QUAN_LY'],
     ['tuChoi', 'MOI', 'TU_CHOI', 'QUAN_LY'],
-    ['huy', 'MOI', 'DA_HUY', 'SINH_VIEN'],
+    ['huy', 'MOI', 'DA_HUY', 'DON_VI_SU_DUNG'],
     ['doiKtv', 'DA_PHAN_CONG', 'DA_PHAN_CONG', 'QUAN_LY'],
     ['batDau', 'DA_PHAN_CONG', 'DANG_SUA', 'KY_THUAT_VIEN'],
     ['baoKetQua', 'DANG_SUA', 'CHO_NGHIEM_THU', 'KY_THUAT_VIEN'],
@@ -140,7 +143,7 @@ test('5.1 dòng 1: MOI → DA_PHAN_CONG (QL Tiếp nhận & phân công)', () =>
   const id = denTrangThai('MOI');
   const truoc = chup(id);
   const han = hanMai();
-  lam(nd.ql, id, 'phanCong', { ktv_id: nd.duc.id, han, ghi_chu_giao_viec: 'Mang bóng dự phòng', ghi_chu_sv: 'Đã tiếp nhận' });
+  lam(nd.ql, id, 'phanCong', { ktv_id: nd.duc.id, han, ghi_chu_giao_viec: 'Mang bóng dự phòng', ghi_chu_dv: 'Đã tiếp nhận' });
   const sau = kiemTraChuyen(id, truoc, 'MOI', 'DA_PHAN_CONG', nd.ql);
   assert.equal(sau.nguoi_tiep_nhan_id, nd.ql.id);
   assert.ok(sau.thoi_gian_tiep_nhan);
@@ -162,7 +165,7 @@ test('5.1 dòng 2: MOI → TU_CHOI (QL Từ chối, có lý do)', () => {
   assert.equal(tinhTrangTB(), 'HOAT_DONG', '6.3: bị từ chối thì giữ nguyên thiết bị');
 });
 
-test('5.1 dòng 3: MOI → DA_HUY (SV chủ yêu cầu hủy)', () => {
+test('5.1 dòng 3: MOI → DA_HUY (ĐVSD chủ yêu cầu hủy)', () => {
   const id = denTrangThai('MOI');
   const truoc = chup(id);
   yeuCau.huyYeuCau(nd.an, id);
@@ -272,7 +275,7 @@ test('5.1 dòng 10: CHUYEN_XU_LY → HOAN_THANH (QL Đóng yêu cầu; thiết b
 });
 
 // ================================================================ Chuyển trạng thái sai bị từ chối
-test('Sai vai trò bị từ chối (403): KTV phân công, QL bắt đầu kiểm tra, SV từ chối, QL hủy thay SV', () => {
+test('Sai vai trò bị từ chối (403): KTV phân công, QL bắt đầu kiểm tra, ĐVSD từ chối, QL hủy thay ĐVSD', () => {
   const moi = denTrangThai('MOI');
   tuChoiBoi(403, () => lam(nd.binh, moi, 'phanCong', { ktv_id: nd.binh.id, han: hanMai() }), moi);
   tuChoiBoi(403, () => lam(nd.an, moi, 'tuChoi', { ly_do: 'Không hợp lệ' }), moi);
@@ -281,7 +284,7 @@ test('Sai vai trò bị từ chối (403): KTV phân công, QL bắt đầu ki�
   tuChoiBoi(403, () => lam(nd.ql, pc, 'batDau'), pc);
 });
 
-test('Sai trạng thái bị từ chối (409): KTV không đẩy thẳng Đã phân công → Hoàn thành; SV không hủy yêu cầu đã phân công', () => {
+test('Sai trạng thái bị từ chối (409): KTV không đẩy thẳng Đã phân công → Hoàn thành; ĐVSD không hủy yêu cầu đã phân công', () => {
   const pc = denTrangThai('DA_PHAN_CONG');
   tuChoiBoi(403, () => lam(nd.binh, pc, 'nghiemThu'), pc); // KTV không có quyền nghiệm thu
   tuChoiBoi(409, () => lam(nd.ql, pc, 'nghiemThu'), pc); // QL cũng không thể khi chưa qua Chờ nghiệm thu
@@ -310,7 +313,7 @@ test('BR-14: kết quả tại chỗ không chuyển phương án được, khô
   assert.deepEqual(yeuCau.cacHanhDongHopLe(nd.ql, ycRow(khong)), ['chuyenPhuongAn', 'lamLai']);
 });
 
-test('BR-04: KTV không được giao và SV không phải chủ yêu cầu bị chặn (404)', () => {
+test('BR-04: KTV không được giao và ĐVSD không phải chủ yêu cầu bị chặn (404)', () => {
   const pc = denTrangThai('DA_PHAN_CONG', { ktv: 'binh' });
   tuChoiBoi(404, () => lam(nd.duc, pc, 'batDau'), pc);
   const moi = denTrangThai('MOI', { sv: 'an' });
@@ -333,7 +336,7 @@ test('Thiếu / sai trường bắt buộc bị từ chối (422) kèm tên trư
   const l1 = loiCua(() => lam(nd.ql, moi, 'phanCong', {}));
   assert.ok(l1.ktv_id && l1.han);
   assert.ok(loiCua(() => lam(nd.ql, moi, 'phanCong', { ktv_id: nd.khoa.id, han: hanMai() })).ktv_id);
-  assert.ok(loiCua(() => lam(nd.ql, moi, 'phanCong', { ktv_id: nd.an.id, han: hanMai() })).ktv_id, 'SV không phải KTV');
+  assert.ok(loiCua(() => lam(nd.ql, moi, 'phanCong', { ktv_id: nd.an.id, han: hanMai() })).ktv_id, 'ĐVSD không phải KTV');
   assert.ok(loiCua(() => lam(nd.ql, moi, 'phanCong', { ktv_id: nd.binh.id, han: '2020-01-01T08:00' })).han);
   assert.ok(loiCua(() => lam(nd.ql, moi, 'phanCong', { ktv_id: nd.binh.id, han: 'không phải ngày' })).han);
   assert.equal(ycRow(moi).trang_thai, 'MOI');
@@ -387,13 +390,13 @@ test('BR-06: hạn mặc định Khẩn cấp = cuối ngày giao; Bình thườ
   assert.equal(hanKiemTraMacDinh('2026-11-21 09:00:00', 'BINH_THUONG'), '2026-11-23 09:00:00'); // T7 -> T2
 });
 
-test('Cập nhật ghi chú cho SV chỉ khi Đang xử lý, có ghi lịch sử', () => {
+test('Cập nhật ghi chú cho ĐVSD chỉ khi Đang xử lý, có ghi lịch sử', () => {
   const ds = denTrangThai('DANG_SUA');
   const n = soLichSu(ds);
-  yeuCau.capNhatGhiChuSv(nd.ql, ds, 'KTV đang chờ linh kiện');
+  yeuCau.capNhatGhiChuDv(nd.ql, ds, 'KTV đang chờ linh kiện');
   assert.equal(ycRow(ds).ghi_chu_ql, 'KTV đang chờ linh kiện');
   assert.equal(soLichSu(ds), n + 1);
   const moi = denTrangThai('MOI');
-  tuChoiBoi(409, () => yeuCau.capNhatGhiChuSv(nd.ql, moi, 'abc'), moi);
-  tuChoiBoi(403, () => yeuCau.capNhatGhiChuSv(nd.binh, ds, 'abc'));
+  tuChoiBoi(409, () => yeuCau.capNhatGhiChuDv(nd.ql, moi, 'abc'), moi);
+  tuChoiBoi(403, () => yeuCau.capNhatGhiChuDv(nd.binh, ds, 'abc'));
 });

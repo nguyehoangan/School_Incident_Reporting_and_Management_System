@@ -67,7 +67,7 @@
       <% }) %>
 
       <label class="an-di" for="loc-q">Tìm kiếm</label>
-      <input class="o-chon o-tim" type="search" id="loc-q" name="q" value="<%= boLoc.q %>" placeholder="Mã yêu cầu, MSSV, phòng…">
+      <input class="o-chon o-tim" type="search" id="loc-q" name="q" value="<%= boLoc.q %>" placeholder="Mã yêu cầu, đơn vị, người đề nghị, phòng…">
       <button type="submit" class="nut-xanh nut-nho">Lọc</button>
       <% if (coLoc) { %><a class="lien-ket-phu" href="<%= url({ nha: [], tt: '', md: '', tu: '', den: '', q: '' }) %>">Xóa bộ lọc</a><% } %>
     </form>
@@ -97,7 +97,7 @@
     <% } else if (!theoNhaCheDo) { %>
     <table class="bang bang--the bang-ql">
       <thead>
-        <tr><th>Mã</th><th>Gửi lúc</th><th>Mức độ</th><th>Thiết bị</th><th>Phòng</th><th>Sinh viên</th><th>KTV</th><th>Trạng thái</th><th><span class="an-di">Thao tác</span></th></tr>
+        <tr><th>Mã</th><th>Gửi lúc</th><th>Mức độ</th><th>Thiết bị</th><th>Phòng</th><th>Đơn vị</th><th>KTV</th><th>Trạng thái</th><th><span class="an-di">Thao tác</span></th></tr>
       </thead>
       <tbody>
         <% dong.forEach(function (r) { %>
@@ -107,7 +107,7 @@
           <td data-nhan="Mức độ"><span class="muc-do <%= r.khanCap ? 'muc-do--khan' : '' %>"><%= r.khanCap ? '⚠ ' : '' %><%= r.mucDo %></span></td>
           <td data-nhan="Thiết bị"><%= r.thietBi %></td>
           <td data-nhan="Phòng" class="khong-xuong-dong"><%= r.phong %></td>
-          <td data-nhan="Sinh viên"><span title="<%= r.svDayDu %>"><%= r.sv %></span></td>
+          <td data-nhan="Đơn vị"><span title="<%= r.dvDayDu %>"><%= r.dv %></span></td>
           <td data-nhan="KTV"><%= r.ktv || '–' %><% if (r.quaHan) { %> <span class="qua-han" title="Hạn kiểm tra: <%= dinhDang(r.han) %>">· Quá hạn</span><% } %></td>
           <td data-nhan="Trạng thái"><span class="nhan-tt nhan-tt--<%= r.trangThai.mau %>"><%= r.trangThai.ten %></span></td>
           <td class="o-nut"><a class="nut-nho nut-vien-xam" href="/quan-ly/yeu-cau/<%= r.id %>" aria-label="Xem <%= r.ma %>">Xem</a></td>

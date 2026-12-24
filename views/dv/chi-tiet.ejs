@@ -1,7 +1,7 @@
 <%- include('../partials/head') %>
 <%- include('../partials/header') %>
 <main class="noi-dung khung">
-  <p class="quay-lai"><a href="/sinh-vien/yeu-cau">← Yêu cầu của tôi</a></p>
+  <p class="quay-lai"><a href="/don-vi/yeu-cau">← Yêu cầu của tôi</a></p>
 
   <% if (thongBao) { %>
   <div class="thong-bao <%= thongBao.loai === 'ok' ? 'thong-bao--ok' : 'thong-bao--loi' %>" role="<%= thongBao.loai === 'ok' ? 'status' : 'alert' %>"><%= thongBao.noiDung %></div>
@@ -35,7 +35,7 @@
   <div class="thong-bao thong-bao--loi"><b>Lý do từ chối:</b> <%= yc.ly_do_tu_choi %></div>
   <% } %>
   <% if (yc.ghi_chu_ql) { %>
-  <div class="thong-bao thong-bao--tin"><b>Ghi chú của Quản lý:</b> <%= yc.ghi_chu_ql %></div>
+  <div class="thong-bao thong-bao--tin"><b>Ghi chú của P. QT&amp;VT:</b> <%= yc.ghi_chu_ql %></div>
   <% } %>
 
   <section class="khoi" aria-labelledby="tt-thong-tin">
@@ -95,7 +95,7 @@
 
 <% if (choPhepHuy) { %>
 <dialog class="hop-thoai" id="hop-huy" aria-labelledby="hop-huy-tieu-de">
-  <form method="post" action="/sinh-vien/yeu-cau/<%= yc.id %>/huy">
+  <form method="post" action="/don-vi/yeu-cau/<%= yc.id %>/huy">
     <button type="button" class="hop-thoai__dong" data-dong aria-label="Đóng">✕</button>
     <h2 class="hop-thoai__tieu-de" id="hop-huy-tieu-de">Hủy yêu cầu?</h2>
     <p>Bạn có chắc muốn hủy yêu cầu <b><%= yc.ma_yeu_cau %></b>? Sau khi hủy không thể khôi phục.</p>

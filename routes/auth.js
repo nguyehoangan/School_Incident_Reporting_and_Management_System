@@ -6,11 +6,11 @@ const { trangDau } = require('../lib/menu');
 
 const router = express.Router();
 
-const EMAIL_TRUONG = /^[^\s@]+@(sis\.)?hust\.edu\.vn$/;
+const EMAIL_TRUONG = /^[^\s@]+@hmu\.edu\.vn$/;
 const LOI = {
-  EMAIL_NGOAI: 'Vui lòng dùng email trường (@hust.edu.vn hoặc @sis.hust.edu.vn)',
+  EMAIL_NGOAI: 'Vui lòng dùng email trường (@hmu.edu.vn)',
   SAI: 'Email hoặc mật khẩu không đúng',
-  KHOA: 'Tài khoản đã bị khóa, vui lòng liên hệ phòng quản lý',
+  KHOA: 'Tài khoản đã bị khóa, vui lòng liên hệ Phòng Quản trị và Vật tư - Trang thiết bị',
 };
 
 function hienForm(res, { email = '', loi = null, ma = 200 } = {}) {

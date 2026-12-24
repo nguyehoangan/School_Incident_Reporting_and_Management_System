@@ -8,12 +8,16 @@
 
   <form class="form-yc" id="form-yc" novalidate autocomplete="off">
     <div class="luoi-form">
-      <div class="truong">
-        <label class="nhan" for="mssv">MSSV</label>
-        <input class="o-nhap" id="mssv" type="text" value="<%= nguoiDung.ma_so || '' %>" readonly>
+      <div class="truong rong-het">
+        <label class="nhan" for="don-vi">Đơn vị sử dụng</label>
+        <input class="o-nhap" id="don-vi" type="text" value="<%= nguoiDung.don_vi || '' %>" readonly>
       </div>
       <div class="truong">
-        <label class="nhan" for="ho-ten">Họ tên</label>
+        <label class="nhan" for="ma-can-bo">Mã cán bộ</label>
+        <input class="o-nhap" id="ma-can-bo" type="text" value="<%= nguoiDung.ma_so || '' %>" readonly>
+      </div>
+      <div class="truong">
+        <label class="nhan" for="ho-ten">Người lập phiếu</label>
         <input class="o-nhap" id="ho-ten" type="text" value="<%= nguoiDung.ho_ten %>" readonly>
       </div>
       <div class="truong rong-het">
@@ -49,7 +53,7 @@
           <label class="the-chon"><input type="radio" name="muc_do" value="BINH_THUONG"> <span><%= mucDo.BINH_THUONG %></span></label>
         </div>
         <p class="loi-truong" id="loi-muc_do" hidden></p>
-        <p class="goi-y" id="goi-y-muc_do"><b>Khẩn cấp:</b> ảnh hưởng buổi học hoặc an toàn. <b>Bình thường:</b> các trường hợp còn lại.</p>
+        <p class="goi-y" id="goi-y-muc_do"><b>Khẩn cấp:</b> máy đang vận hành phải dừng, ảnh hưởng giảng dạy, nghiên cứu hoặc an toàn. <b>Bình thường:</b> các trường hợp còn lại.</p>
       </fieldset>
 
       <div class="truong rong-het" data-truong="mo_ta">
@@ -74,7 +78,7 @@
 
     <div class="hang-nut">
       <button type="submit" class="nut-chinh" id="nut-gui">Gửi yêu cầu</button>
-      <a class="nut-phu" href="/sinh-vien/yeu-cau">Quay lại</a>
+      <a class="nut-phu" href="/don-vi/yeu-cau">Quay lại</a>
     </div>
   </form>
 </main>
@@ -93,7 +97,7 @@
   <h2 class="hop-thoai__tieu-de hop-thoai__tieu-de--ok" id="hop-thanh-cong-tieu-de">Đã gửi yêu cầu</h2>
   <p id="hop-thanh-cong-noi-dung"></p>
   <div class="hop-thoai__nut">
-    <a class="nut-chinh" id="nut-xem-yeu-cau" href="/sinh-vien/yeu-cau">Xem yêu cầu</a>
+    <a class="nut-chinh" id="nut-xem-yeu-cau" href="/don-vi/yeu-cau">Xem yêu cầu</a>
   </div>
 </dialog>
 

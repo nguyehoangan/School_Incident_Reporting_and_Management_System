@@ -1,4 +1,4 @@
-// Máy chủ web – Hệ thống báo hỏng & sửa chữa CSVC.
+// Máy chủ web – Hệ thống báo hỏng & sửa chữa trang thiết bị (Trường Đại học Y Hà Nội, QT.06.QT&VT).
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
@@ -28,12 +28,14 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: 'lax', maxAge: 8 * 60 * 60 * 1000 },
 }));
 
-app.locals.tenHeThong = 'Hệ thống báo hỏng & sửa chữa CSVC';
+app.locals.tenHeThong = 'Hệ thống báo hỏng & sửa chữa trang thiết bị';
+app.locals.tenTruong = 'Trường Đại học Y Hà Nội';
+app.locals.tenPhongQT = 'Phòng Quản trị và Vật tư - Trang thiết bị';
 app.locals.dinhDang = dinhDang;
 
 app.use(napNguoiDung);
 app.use('/', require('./routes/auth'));
-app.use('/sinh-vien', require('./routes/sinhVien'));
+app.use('/don-vi', require('./routes/donVi'));
 app.use('/quan-ly', require('./routes/quanLy'));
 app.use('/ky-thuat-vien', require('./routes/kyThuatVien'));
 app.use('/in', require('./routes/inBieuMau')); // trang in biểu mẫu M.01–M.04

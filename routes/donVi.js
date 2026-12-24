@@ -1,4 +1,4 @@
-// Trang của Sinh viên: S01 Yêu cầu của tôi, S02 Gửi yêu cầu mới, S03 Chi tiết yêu cầu (SPEC mục 8).
+// Trang của Đơn vị sử dụng: S01 Yêu cầu của tôi, S02 Gửi yêu cầu mới, S03 Chi tiết yêu cầu (SPEC mục 8).
 const express = require('express');
 const multer = require('multer');
 const { layCsdl } = require('../db');
@@ -7,7 +7,7 @@ const { TRANG_THAI_YEU_CAU, MUC_DO, PHUONG_AN } = require('../lib/hangSo');
 const yeuCau = require('../services/yeuCau');
 
 const router = express.Router();
-router.use(chiVaiTro('SINH_VIEN'));
+router.use(chiVaiTro('DON_VI_SU_DUNG'));
 
 const SO_DONG_MOI_TRANG = 10;
 
@@ -27,7 +27,7 @@ const upload = multer({
 
 function nhanTrangThai(trangThai) {
   const t = TRANG_THAI_YEU_CAU[trangThai];
-  return { ten: t.sv, mau: t.mau };
+  return { ten: t.dv, mau: t.mau };
 }
 
 // ---------------------------------------------------------------- S01
@@ -38,7 +38,7 @@ router.get('/yeu-cau', (req, res) => {
   const dkTrangThai = loc.ds ? `AND y.trang_thai IN (${loc.ds.map(() => '?').join(',')})` : '';
   const thamSo = [req.nguoiDung.id, ...(loc.ds || [])];
 
-  const tong = db.prepare(`SELECT COUNT(*) n FROM yeu_cau y WHERE y.sinh_vien_id = ? ${dkTrangThai}`).get(...thamSo).n;
+  const tong = db.prepare(`SELECT COUNT(*) n FROM yeu_cau y WHERE y.nguoi_de_nghi_id = ? ${dkTrangThai}`).get(...thamSo).n;
   const soTrang = Math.max(1, Math.ceil(tong / SO_DONG_MOI_TRANG));
   const trang = Math.min(Math.max(parseInt(req.query.trang, 10) || 1, 1), soTrang);
 
@@ -50,7 +50,7 @@ router.get('/yeu-cau', (req, res) => {
       JOIN toa_nha n ON n.id = p.toa_nha_id
       JOIN loai_thiet_bi l ON l.id = y.loai_thiet_bi_id
       LEFT JOIN thiet_bi t ON t.id = y.thiet_bi_id
-     WHERE y.sinh_vien_id = ? ${dkTrangThai}
+     WHERE y.nguoi_de_nghi_id = ? ${dkTrangThai}
      ORDER BY y.thoi_gian_gui DESC, y.id DESC
      LIMIT ? OFFSET ?`).all(...thamSo, SO_DONG_MOI_TRANG, (trang - 1) * SO_DONG_MOI_TRANG)
     .map((r) => ({
@@ -65,9 +65,9 @@ router.get('/yeu-cau', (req, res) => {
       ghiChuQl: r.ghi_chu_ql || (r.trang_thai === 'TU_CHOI' ? r.ly_do_tu_choi : '') || '',
     }));
 
-  const tongTatCa = loc.ds ? db.prepare('SELECT COUNT(*) n FROM yeu_cau WHERE sinh_vien_id = ?').get(req.nguoiDung.id).n : tong;
+  const tongTatCa = loc.ds ? db.prepare('SELECT COUNT(*) n FROM yeu_cau WHERE nguoi_de_nghi_id = ?').get(req.nguoiDung.id).n : tong;
 
-  res.render('sv/danh-sach', {
+  res.render('dv/danh-sach', {
     tieuDe: 'Yêu cầu của tôi',
     dong, tong, tongTatCa, trang, soTrang, khoa, boLoc: BO_LOC, soDongMoiTrang: SO_DONG_MOI_TRANG,
   });
@@ -75,7 +75,7 @@ router.get('/yeu-cau', (req, res) => {
 
 // ---------------------------------------------------------------- S02
 router.get('/gui-yeu-cau', (req, res) => {
-  res.render('sv/gui-yeu-cau', {
+  res.render('dv/gui-yeu-cau', {
     tieuDe: 'Gửi yêu cầu mới',
     danhMuc: yeuCau.layDanhMucChoForm(),
     gioiHan: { anhToiDa: yeuCau.ANH.toiDa, dungLuongToiDa: yeuCau.ANH.dungLuongToiDa, moTaMin: yeuCau.MO_TA.min, moTaMax: yeuCau.MO_TA.max },
@@ -108,7 +108,7 @@ router.post('/yeu-cau', (req, res, next) => {
       const { loi, du } = yeuCau.kiemTraYeuCauMoi(req.body || {}, req.files);
       if (Object.keys(loi).length) return res.status(422).json({ loi });
       const moi = yeuCau.taoYeuCau(req.nguoiDung, du);
-      res.status(201).json({ ma: moi.ma, id: moi.id, duongDan: `/sinh-vien/yeu-cau/${moi.id}` });
+      res.status(201).json({ ma: moi.ma, id: moi.id, duongDan: `/don-vi/yeu-cau/${moi.id}` });
     } catch (e) {
       next(e);
     }
@@ -127,8 +127,8 @@ function layYeuCauCuaToi(req, res) {
       JOIN loai_thiet_bi l ON l.id = y.loai_thiet_bi_id
       LEFT JOIN thiet_bi t ON t.id = y.thiet_bi_id
      WHERE y.id = ?`).get(id);
-  // BR-04: SV chỉ xem yêu cầu của chính mình; yêu cầu của người khác trả 404 như không tồn tại
-  if (!yc || yc.sinh_vien_id !== req.nguoiDung.id) {
+  // BR-04: ĐVSD chỉ xem yêu cầu của chính mình; yêu cầu của người khác trả 404 như không tồn tại
+  if (!yc || yc.nguoi_de_nghi_id !== req.nguoiDung.id) {
     res.status(404).render('loi', { tieuDe: 'Không tìm thấy yêu cầu', thongDiep: 'Yêu cầu không tồn tại hoặc không phải của bạn.' });
     return null;
   }
@@ -173,7 +173,7 @@ router.get('/yeu-cau/:id', (req, res) => {
   const thongBao = req.session.thongBao || null;
   delete req.session.thongBao;
 
-  res.render('sv/chi-tiet', {
+  res.render('dv/chi-tiet', {
     tieuDe: `Yêu cầu ${yc.ma_yeu_cau}`,
     yc,
     trangThai: nhanTrangThai(yc.trang_thai),
@@ -196,7 +196,7 @@ router.post('/yeu-cau/:id/huy', (req, res, next) => {
     const id = /^\d+$/.test(req.params.id) ? Number(req.params.id) : 0;
     const kq = yeuCau.huyYeuCau(req.nguoiDung, id);
     req.session.thongBao = { loai: 'ok', noiDung: `Đã hủy yêu cầu ${kq.ma}.` };
-    res.redirect(`/sinh-vien/yeu-cau/${kq.id}`);
+    res.redirect(`/don-vi/yeu-cau/${kq.id}`);
   } catch (e) {
     if (!(e instanceof yeuCau.LoiNghiepVu)) return next(e);
     if (e.ma === 404) {
@@ -204,7 +204,7 @@ router.post('/yeu-cau/:id/huy', (req, res, next) => {
     }
     // Server từ chối (không còn ở trạng thái Đã gửi): quay lại trang chi tiết kèm lý do
     req.session.thongBao = { loai: 'loi', noiDung: e.message };
-    res.redirect(`/sinh-vien/yeu-cau/${req.params.id}`);
+    res.redirect(`/don-vi/yeu-cau/${req.params.id}`);
   }
 });
 

@@ -33,7 +33,7 @@
 <polygon fill="none" stroke="black" points="465,-212.5 465,-407.5 705,-407.5 705,-212.5 465,-212.5"/>
 <text text-anchor="start" x="469" y="-395.5" font-family="Inter" font-size="10.00">id (PK)</text>
 <text text-anchor="start" x="469" y="-384.5" font-family="Inter" font-size="10.00">ma_yeu_cau (UNIQUE)</text>
-<text text-anchor="start" x="469" y="-373.5" font-family="Inter" font-size="10.00">sinh_vien_id (FK)</text>
+<text text-anchor="start" x="469" y="-373.5" font-family="Inter" font-size="10.00">nguoi_de_nghi_id (FK)</text>
 <text text-anchor="start" x="469" y="-362.5" font-family="Inter" font-size="10.00">phong_id (FK)</text>
 <text text-anchor="start" x="469" y="-351.5" font-family="Inter" font-size="10.00">thiet_bi_id (FK, null)</text>
 <text text-anchor="start" x="469" y="-340.5" font-family="Inter" font-size="10.00">loai_thiet_bi_id (FK)</text>

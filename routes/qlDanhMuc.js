@@ -16,7 +16,7 @@ const KHOA_FLASH = 'flashQ04';
 const MUC_THEO_TAB = { nha: 'nha', phong: 'phong', loai: 'loai', 'thiet-bi': 'thietBi' };
 const TAB_THEO_MUC = Object.fromEntries(Object.entries(MUC_THEO_TAB).map(([tab, muc]) => [muc, tab]));
 const NHAN_NUT_THEM = { nha: '+ Thêm nhà', phong: '+ Thêm phòng', loai: '+ Thêm loại thiết bị', 'thiet-bi': '+ Thêm thiết bị' };
-const LOAI_PHONG_GOI_Y = ['Phòng học', 'Phòng thí nghiệm', 'Hội trường', 'Phòng đọc'];
+const LOAI_PHONG_GOI_Y = ['Giảng đường', 'Phòng thực hành', 'Phòng thí nghiệm', 'Phòng làm việc', 'Hội trường', 'Phòng đọc'];
 const NGUON_KINH_PHI_GOI_Y = ['Ngân sách nhà nước', 'Nguồn thu sự nghiệp', 'Tài trợ – xã hội hóa'];
 
 const MAU_TINH_TRANG = { HOAT_DONG: 'xanh-la', DANG_SUA: 'xanh', CHO_THAY_THE: 'cam', THANH_LY: 'xam' };
@@ -44,7 +44,7 @@ function dungTrang(req, boLoc, { form = null, flash = null } = {}) {
   const tab = boLoc.tab;
   const muc = MUC_THEO_TAB[tab];
   const mau = {
-    tieuDe: 'Danh mục cơ sở vật chất', lopTrang: 'nen-xam', tab, tabs: tv.TAB, boLoc, flash,
+    tieuDe: 'Danh mục nhà, phòng và trang thiết bị', lopTrang: 'nen-xam', tab, tabs: tv.TAB, boLoc, flash,
     nhanNutThem: NHAN_NUT_THEM[tab], tinhTrangTB: TINH_TRANG_THIET_BI, mauTinhTrang: MAU_TINH_TRANG,
     loaiPhongGoiY: LOAI_PHONG_GOI_Y, nguonKinhPhiGoiY: NGUON_KINH_PHI_GOI_Y,
     form, hoSo: null,

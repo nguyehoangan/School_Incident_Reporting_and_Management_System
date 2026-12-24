@@ -93,12 +93,12 @@ const HANH_DONG_QL = {
 router.post('/yeu-cau/:id/:hanhDong', (req, res, next) => {
   const id = soId(req.params.id);
   const slug = req.params.hanhDong;
-  const laGhiChu = slug === 'ghi-chu-sv';
+  const laGhiChu = slug === 'ghi-chu-dv';
   if (!id || (!laGhiChu && !Object.prototype.hasOwnProperty.call(HANH_DONG_QL, slug))) return trangKhongThay(res);
   const body = req.body || {};
   try {
     const kq = laGhiChu
-      ? yeuCau.capNhatGhiChuSv(req.nguoiDung, id, body.ghi_chu_sv)
+      ? yeuCau.capNhatGhiChuDv(req.nguoiDung, id, body.ghi_chu_dv)
       : yeuCau.thucHienHanhDong(req.nguoiDung, id, HANH_DONG_QL[slug], body);
     req.session.flashQ02 = { id: kq.id, loai: 'ok', noiDung: `Đã cập nhật yêu cầu ${kq.ma}!` };
     res.redirect(`/quan-ly/yeu-cau/${kq.id}#xu-ly`);

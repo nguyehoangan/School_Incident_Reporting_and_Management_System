@@ -198,7 +198,7 @@
     return fd;
   }
   function guiLenServer() {
-    fetch('/sinh-vien/yeu-cau', { method: 'POST', body: duLieuGui(), headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+    fetch('/don-vi/yeu-cau', { method: 'POST', body: duLieuGui(), headers: { Accept: 'application/json' }, credentials: 'same-origin' })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, trangThai: r.status, json: j }; }); })
       .then(function (kq) {
         if (kq.ok) return hienThanhCong(kq.json);
@@ -246,7 +246,7 @@
     khoaNut(true); // khóa nút ngay khi bấm, tránh gửi 2 lần
 
     var q = new URLSearchParams({ thiet_bi_id: oTB.value === KHAC ? '' : oTB.value, phong_id: oPhong.value, loai_thiet_bi_id: oLoai.value });
-    fetch('/sinh-vien/gui-yeu-cau/kiem-tra-trung?' + q.toString(), { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+    fetch('/don-vi/gui-yeu-cau/kiem-tra-trung?' + q.toString(), { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : { trung: null }; })
       .catch(function () { return { trung: null }; }) // lỗi kiểm tra trùng không được chặn việc gửi (BR-09)
       .then(function (kq) {
@@ -260,7 +260,7 @@
   document.getElementById('nut-huy-trung').addEventListener('click', function () { hopTrung.close('huy'); khoaNut(false); });
   hopTrung.addEventListener('close', function () {
     if (hopTrung.returnValue === 'van-gui') guiLenServer();
-    else khoaNut(false); // Hủy / Esc: mở khóa để SV sửa hoặc gửi lại
+    else khoaNut(false); // Hủy / Esc: mở khóa để ĐVSD sửa hoặc gửi lại
     hopTrung.returnValue = '';
   });
 

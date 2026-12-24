@@ -1,11 +1,19 @@
-<%# Đầu trang: bên trái tên trường (+ dòng đơn vị), bên phải quốc hiệu. Tham số: dongDuoi (chuỗi, có thể rỗng) %>
-<div class="dau-giay">
+<%# Đầu trang theo mẫu giấy QT.06 của Trường Đại học Y Hà Nội. Tham số:
+    dongTren  – dòng trên cùng bên trái (mặc định "TRƯỜNG ĐẠI HỌC Y HÀ NỘI"); dongCoQuan – dòng cơ quan chủ quản phía trên (M.04: "BỘ Y TẾ")
+    dongDuoi  – dòng in đậm dưới tên trường (M.01: "ĐƠN VỊ: …", M.03: tên phòng); coQuocHieu – false thì bỏ quốc hiệu (M.03) %>
+<% const _tren = typeof dongTren !== 'undefined' && dongTren ? dongTren : 'TRƯỜNG ĐẠI HỌC Y HÀ NỘI';
+   const _coQuan = typeof dongCoQuan !== 'undefined' ? dongCoQuan : '';
+   const _duoi = typeof dongDuoi !== 'undefined' ? dongDuoi : '';
+   const _quocHieu = typeof coQuocHieu === 'undefined' || coQuocHieu; %>
+<div class="dau-giay <%= _quocHieu ? '' : 'dau-giay--trai' %>">
   <div class="dau-giay__trai">
-    <div>ĐẠI HỌC BÁCH KHOA HÀ NỘI</div>
-    <% if (dongDuoi) { %><div class="dau-giay__don-vi"><%= dongDuoi %></div><% } %>
+    <% if (_coQuan) { %><div><%= _coQuan %></div><div class="dau-giay__don-vi"><span class="gach-chan"><%= _tren %></span></div><% } else { %><div><%= _tren %></div><% } %>
+    <% if (_duoi) { %><div class="dau-giay__don-vi"><%= _duoi %></div><% } %>
   </div>
+  <% if (_quocHieu) { %>
   <div class="dau-giay__phai">
     <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b></div>
     <div class="gach-chan"><b>Độc lập - Tự do - Hạnh phúc</b></div>
   </div>
+  <% } %>
 </div>

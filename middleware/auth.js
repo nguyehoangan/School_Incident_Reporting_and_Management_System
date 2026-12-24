@@ -12,7 +12,7 @@ function napNguoiDung(req, res, next) {
   if (!id) return next();
 
   const nd = layCsdl()
-    .prepare('SELECT id, email, ho_ten, vai_tro, ma_so, trang_thai FROM nguoi_dung WHERE id = ?')
+    .prepare('SELECT id, email, ho_ten, vai_tro, ma_so, don_vi, trang_thai FROM nguoi_dung WHERE id = ?')
     .get(id);
   if (!nd || nd.trang_thai !== 'HOAT_DONG') {
     return req.session.destroy(() => res.redirect('/dang-nhap'));

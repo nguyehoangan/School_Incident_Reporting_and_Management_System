@@ -17,143 +17,149 @@ const MAT_KHAU_DEMO = process.env.DEMO_PASSWORD || '123456';
 const THU_MUC_ANH = path.join(__dirname, '..', 'uploads', 'seed');
 
 // ---------------------------------------------------------------- Danh mục
+// Tên người trong dữ liệu mẫu là tên giả. Đơn vị sử dụng lấy theo tên bộ môn / phòng của Trường ĐH Y Hà Nội.
+const P_QTVT = 'Phòng Quản trị và Vật tư - Trang thiết bị';
 const TAI_KHOAN = [
-  { khoa: 'ql',   email: 'quanly@hust.edu.vn',           ho_ten: 'Nguyễn Thị Lan', vai_tro: 'QUAN_LY',       ma_so: 'NV001',    sdt: '0912000001' },
-  { khoa: 'binh', email: 'ktv.binh@hust.edu.vn',         ho_ten: 'Trần Văn Bình',  vai_tro: 'KY_THUAT_VIEN', ma_so: 'NV101',    sdt: '0912000101' },
-  { khoa: 'hoa',  email: 'ktv.hoa@hust.edu.vn',          ho_ten: 'Lê Thị Hoa',     vai_tro: 'KY_THUAT_VIEN', ma_so: 'NV102',    sdt: '0912000102' },
-  { khoa: 'duc',  email: 'ktv.duc@hust.edu.vn',          ho_ten: 'Phạm Minh Đức',  vai_tro: 'KY_THUAT_VIEN', ma_so: 'NV103',    sdt: '0912000103' },
-  { khoa: 'an',   email: 'an.nh2413937@sis.hust.edu.vn',  ho_ten: 'Nguyễn Hoàng An', vai_tro: 'SINH_VIEN',    ma_so: '202413937', sdt: null },
-  { khoa: 'ha',   email: 'nang.nc2412345@sis.hust.edu.vn',  ho_ten: 'Nguyễn Cường Năng',    vai_tro: 'SINH_VIEN',     ma_so: '202412345', sdt: null },
-  { khoa: 'minh', email: 'bao.nn2412346@sis.hust.edu.vn', ho_ten: 'Nguyễn Ngọc Bảo',   vai_tro: 'SINH_VIEN',     ma_so: '202412346', sdt: null },
+  { khoa: 'ql',     email: 'quanly@hmu.edu.vn',       ho_ten: 'Nguyễn Thị Lan',   vai_tro: 'QUAN_LY',        ma_so: 'NV001',  sdt: '0912000001', don_vi: P_QTVT },
+  { khoa: 'binh',   email: 'ktv.binh@hmu.edu.vn',     ho_ten: 'Trần Văn Bình',    vai_tro: 'KY_THUAT_VIEN',  ma_so: 'NV101',  sdt: '0912000101', don_vi: P_QTVT },
+  { khoa: 'hoa',    email: 'ktv.hoa@hmu.edu.vn',      ho_ten: 'Lê Thị Hoa',       vai_tro: 'KY_THUAT_VIEN',  ma_so: 'NV102',  sdt: '0912000102', don_vi: P_QTVT },
+  { khoa: 'duc',    email: 'ktv.duc@hmu.edu.vn',      ho_ten: 'Phạm Minh Đức',    vai_tro: 'KY_THUAT_VIEN',  ma_so: 'NV103',  sdt: '0912000103', don_vi: P_QTVT },
+  { khoa: 'trang',  email: 'dothutrang@hmu.edu.vn',   ho_ten: 'Đỗ Thu Trang',     vai_tro: 'DON_VI_SU_DUNG', ma_so: 'CB0215', sdt: '0912000215', don_vi: 'Bộ môn Vi sinh' },
+  { khoa: 'huy',    email: 'vuquanghuy@hmu.edu.vn',   ho_ten: 'Vũ Quang Huy',     vai_tro: 'DON_VI_SU_DUNG', ma_so: 'CB0342', sdt: '0912000342', don_vi: 'Bộ môn Giải phẫu' },
+  { khoa: 'phuong', email: 'hoangmaiphuong@hmu.edu.vn', ho_ten: 'Hoàng Mai Phương', vai_tro: 'DON_VI_SU_DUNG', ma_so: 'CB0478', sdt: '0912000478', don_vi: 'Phòng Quản lý Đào tạo Đại học' },
 ];
 
 // Mục 7.1
-const KHU_VUC = { binh: ['D3', 'D5'], hoa: ['D9', 'C7'], duc: ['TC', 'D3'] };
+const KHU_VUC = { binh: ['A1', 'A2'], hoa: ['A6', 'A7'], duc: ['A3', 'A2'] };
 
-// Mục 6: 11 loại thiết bị. tienTo dùng cho mã tài sản.
+// Mục 6: loại thiết bị theo phạm vi QT.06 (thiết bị chuyên môn y tế, giảng dạy, thí nghiệm, điện tử, áp lực;
+// thiết bị văn phòng: máy tính, máy in – photocopy, điều hòa, máy chiếu). tienTo dùng cho mã tài sản.
 const LOAI = [
-  { ten: 'Bàn ghế',   tienTo: 'BG', tenTB: 'Bộ bàn ghế sinh viên', model: ['Hòa Phát BSV-102', 'Xuân Hòa BHS-11'] },
-  { ten: 'Bảng',      tienTo: 'BA', tenTB: 'Bảng viết',            model: ['Bảng từ trắng Bavico 1,2×3,6 m', 'Bảng xanh chống lóa Hàn Quốc'] },
-  { ten: 'Cửa',       tienTo: 'CU', tenTB: 'Cửa ra vào',           model: ['Cửa nhôm kính Xingfa', 'Cửa gỗ công nghiệp An Cường'] },
-  { ten: 'Máy chiếu', tienTo: 'MC', tenTB: 'Máy chiếu',            model: ['Epson EB-X51', 'Panasonic PT-LB383', 'Sony VPL-EX435'] },
-  { ten: 'TV',        tienTo: 'TV', tenTB: 'TV màn hình lớn',      model: ['Samsung UA65AU7700', 'LG 75UQ8050'] },
-  { ten: 'Quạt',      tienTo: 'QU', tenTB: 'Quạt trần',            model: ['Panasonic F-60MZ2', 'Mỹ Phong QT-1400'] },
-  { ten: 'Điều hòa',  tienTo: 'DH', tenTB: 'Điều hòa',             model: ['Daikin FTKB50', 'Panasonic CU/CS-XU18', 'Mitsubishi MSY-JP50'] },
-  { ten: 'Đèn',       tienTo: 'DE', tenTB: 'Bộ đèn LED',           model: ['Rạng Đông LED tube T8 1,2 m', 'Philips LED panel 600×600'] },
-  { ten: 'Ổ điện',    tienTo: 'OD', tenTB: 'Ổ điện âm tường',      model: ['Panasonic WEV1081', 'Sino S18'] },
-  { ten: 'Loa/Micro', tienTo: 'LM', tenTB: 'Bộ loa – micro',       model: ['JBL Control 25 + micro Shure', 'Bosch LBD3903 + micro TOA'] },
-  { ten: 'Khác',      tienTo: 'KH', tenTB: 'Thiết bị khác',        model: [] },
+  { ten: 'Máy tính',                    tienTo: 'MT', tenTB: 'Máy tính để bàn',               model: ['Dell OptiPlex 7010', 'HP ProDesk 400 G9'] },
+  { ten: 'Máy in – photocopy',          tienTo: 'MI', tenTB: 'Máy in – photocopy',            model: ['Canon iR 2625', 'HP LaserJet Pro M404dn'] },
+  { ten: 'Máy chiếu',                   tienTo: 'MC', tenTB: 'Máy chiếu',                     model: ['Epson EB-X51', 'Panasonic PT-LB383', 'Sony VPL-EX435'] },
+  { ten: 'Điều hòa',                    tienTo: 'DH', tenTB: 'Điều hòa',                      model: ['Daikin FTKB50', 'Panasonic CU/CS-XU18', 'Mitsubishi MSY-JP50'] },
+  { ten: 'Thiết bị y tế',               tienTo: 'YT', tenTB: 'Monitor theo dõi bệnh nhân',    model: ['Philips IntelliVue MX450', 'Nihon Kohden BSM-3562'] },
+  { ten: 'Thiết bị thí nghiệm',         tienTo: 'TN', tenTB: 'Kính hiển vi quang học',        model: ['Olympus CX23', 'Nikon Eclipse E100'] },
+  { ten: 'Mô hình – thiết bị giảng dạy', tienTo: 'GD', tenTB: 'Mô hình hồi sinh tim phổi (CPR)', model: ['Laerdal Resusci Anne QCPR', 'Laerdal Little Anne QCPR'] },
+  { ten: 'Thiết bị điện tử',            tienTo: 'DT', tenTB: 'Bộ loa – micro',                model: ['JBL Control 25 + micro Shure', 'Bosch LBD3903 + micro TOA'] },
+  { ten: 'Thiết bị áp lực',             tienTo: 'AL', tenTB: 'Nồi hấp tiệt trùng',            model: ['Hirayama HVE-50', 'Tomy SX-500'] },
+  { ten: 'Khác',                        tienTo: 'KH', tenTB: 'Thiết bị khác',                 model: [] },
 ];
 
 // Thứ tự thiết bị theo loại phòng; mỗi phòng lấy n thiết bị đầu danh sách (n = 3..6)
 const BO_THIET_BI = {
-  'Phòng học':        ['MC', 'DH', 'QU', 'DE', 'BA', 'BG'],
-  'Phòng thí nghiệm': ['DH', 'OD', 'DE', 'BG', 'TV', 'QU'],
-  'Hội trường':       ['LM', 'MC', 'DH', 'DE', 'BG', 'CU'],
-  'Phòng đọc':        ['DE', 'DH', 'QU', 'OD', 'BG', 'TV'],
+  'Giảng đường':      ['MC', 'DH', 'DT', 'MT', 'MI'],
+  'Phòng thực hành':  ['GD', 'MC', 'DH', 'YT', 'MT', 'DT'],
+  'Phòng thí nghiệm': ['TN', 'AL', 'DH', 'MT', 'MI'],
+  'Phòng làm việc':   ['MT', 'MI', 'DH', 'MC', 'DT'],
+  'Hội trường':       ['DT', 'MC', 'DH', 'MT'],
+  'Phòng đọc':        ['MT', 'DH', 'MI', 'DT', 'MC'],
 };
 
+// Nhà đánh số A1…A7 theo khuôn viên Trường (số 1 Tôn Thất Tùng); phòng ghi theo kiểu "phòng 325 nhà A1".
 const NHA = [
-  { ma: 'D3', ten: 'Nhà D3', phong: [['101', 'Phòng học'], ['201', 'Phòng học'], ['301', 'Phòng học'], ['302', 'Phòng học'], ['401', 'Hội trường']] },
-  { ma: 'D5', ten: 'Nhà D5', phong: [['104', 'Phòng học'], ['204', 'Phòng học'], ['305', 'Phòng học'], ['406', 'Phòng thí nghiệm']] },
-  { ma: 'D9', ten: 'Nhà D9', phong: [['101', 'Hội trường'], ['203', 'Phòng học'], ['304', 'Phòng học'], ['402', 'Phòng thí nghiệm']] },
-  { ma: 'C7', ten: 'Nhà C7', phong: [['102', 'Phòng học'], ['201', 'Phòng học'], ['216', 'Phòng thí nghiệm'], ['305', 'Phòng học']] },
-  { ma: 'TC', ten: 'Thư viện Tạ Quang Bửu', phong: [['201', 'Phòng đọc'], ['305', 'Phòng đọc'], ['401', 'Hội trường'], ['502', 'Phòng đọc']] },
+  { ma: 'A1', ten: 'Nhà Điều hành A1',    phong: [['112', 'Phòng làm việc'], ['114', 'Phòng làm việc'], ['325', 'Phòng làm việc'], ['401', 'Hội trường']] },
+  { ma: 'A2', ten: 'Nhà Tiền lâm sàng A2', phong: [['101', 'Giảng đường'], ['201', 'Giảng đường'], ['301', 'Phòng thực hành'], ['302', 'Phòng thí nghiệm'], ['401', 'Phòng thực hành']] },
+  { ma: 'A3', ten: 'Nhà làm việc A3',     phong: [['104', 'Phòng làm việc'], ['204', 'Phòng thí nghiệm'], ['305', 'Phòng làm việc'], ['406', 'Phòng thí nghiệm']] },
+  { ma: 'A6', ten: 'Nhà A6 - Thư viện',   phong: [['201', 'Phòng đọc'], ['305', 'Phòng đọc'], ['401', 'Hội trường'], ['502', 'Phòng đọc']] },
+  { ma: 'A7', ten: 'Nhà A7',              phong: [['101', 'Giảng đường'], ['203', 'Phòng thực hành'], ['304', 'Giảng đường'], ['402', 'Phòng thí nghiệm']] },
 ];
 
 const NGUON_KINH_PHI = ['Ngân sách nhà nước', 'Nguồn thu sự nghiệp', 'Tài trợ – xã hội hóa'];
 
 // ---------------------------------------------------------------- Yêu cầu mẫu
 // phong: 'Nhà-Phòng'; tb: tiền tố loại thiết bị trong phòng, hoặc khac: tên loại khi "Không có trong danh sách".
+// dv: khóa tài khoản đơn vị sử dụng lập phiếu M.01.
 // gui: số giờ trước thời điểm chạy seed; buoc: các bước xử lý, mỗi bước có 'sau' = số giờ sau bước trước.
 const YEU_CAU = [
   // ---- MOI (5)
-  { phong: 'D3-201', tb: 'MC', sv: 'an', muc_do: 'KHAN_CAP', gui: 2, mo_ta: 'Máy chiếu bật không lên hình, đèn báo nhấp nháy đỏ. Lớp chiều nay không học được.', buoc: [] },
-  { phong: 'D5-204', tb: 'QU', sv: 'minh', muc_do: 'BINH_THUONG', gui: 5, mo_ta: 'Quạt trần kêu to và rung mạnh khi bật số 3.', buoc: [] },
-  { phong: 'C7-201', tb: 'DE', sv: 'ha', muc_do: 'BINH_THUONG', gui: 20, mo_ta: 'Hai bóng đèn cuối lớp không sáng, bóng còn lại nhấp nháy.', buoc: [] },
-  { phong: 'TC-305', tb: 'OD', sv: 'an', muc_do: 'KHAN_CAP', gui: 1, mo_ta: 'Ổ điện cạnh bàn số 12 có mùi khét và tóe lửa khi cắm sạc.', buoc: [] },
-  { phong: 'D9-203', khac: 'Cửa', sv: 'minh', muc_do: 'BINH_THUONG', gui: 28, mo_ta: 'Tay nắm cửa sau bị gãy, cửa không đóng lại được.', buoc: [] },
+  { phong: 'A2-101', tb: 'MC', dv: 'phuong', muc_do: 'KHAN_CAP', gui: 2, mo_ta: 'Máy chiếu giảng đường bật không lên hình, đèn báo nhấp nháy đỏ. Buổi giảng chiều nay không dùng được.', buoc: [] },
+  { phong: 'A3-204', tb: 'TN', dv: 'trang', muc_do: 'BINH_THUONG', gui: 5, mo_ta: 'Kính hiển vi bàn số 4 không sáng đèn, núm chỉnh tinh bị kẹt.', buoc: [] },
+  { phong: 'A6-201', tb: 'MT', dv: 'phuong', muc_do: 'BINH_THUONG', gui: 20, mo_ta: 'Máy tính tra cứu số 2 không khởi động, quạt chạy nhưng màn hình đen.', buoc: [] },
+  { phong: 'A2-302', tb: 'AL', dv: 'trang', muc_do: 'KHAN_CAP', gui: 1, mo_ta: 'Nồi hấp tiệt trùng báo lỗi áp suất, van xả rít liên tục. Đã tắt máy, chưa hấp được dụng cụ cho buổi thực tập.', buoc: [] },
+  { phong: 'A2-401', khac: 'Thiết bị y tế', dv: 'huy', muc_do: 'BINH_THUONG', gui: 28, mo_ta: 'Máy hút dịch dùng cho buổi thực hành bị mất lực hút. Máy chưa có trong danh sách thiết bị của phòng.', buoc: [] },
 
   // ---- DA_PHAN_CONG (4)
-  { phong: 'D3-302', tb: 'DH', sv: 'ha', muc_do: 'BINH_THUONG', gui: 30, mo_ta: 'Điều hòa chảy nước xuống dãy bàn đầu.',
-    buoc: [{ lam: 'phanCong', ktv: 'binh', sau: 2, ghiChu: 'Kiểm tra ống thoát nước dàn lạnh.', ghiChuSv: 'Đã giao kỹ thuật viên kiểm tra.' }] },
-  { phong: 'D5-104', tb: 'BA', sv: 'an', muc_do: 'BINH_THUONG', gui: 110, mo_ta: 'Bảng từ bong lớp phủ ở giữa, viết bút dạ không ăn mực.',
-    buoc: [{ lam: 'phanCong', ktv: 'binh', sau: 3 }] },
-  { phong: 'D9-101', tb: 'LM', sv: 'minh', muc_do: 'KHAN_CAP', gui: 6, mo_ta: 'Micro không dây mất tiếng, loa rè khi tăng âm lượng.',
-    buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 1 }, { lam: 'doiKtv', ktv: 'duc', sau: 1, lyDo: 'KTV Hoa đang xử lý sự cố ở C7' }] },
-  { phong: 'TC-201', tb: 'TV', sv: 'ha', muc_do: 'BINH_THUONG', gui: 48, mo_ta: 'TV không nhận tín hiệu HDMI từ máy tính.',
-    buoc: [{ lam: 'phanCong', ktv: 'duc', sau: 2 }] },
+  { phong: 'A1-325', tb: 'DH', dv: 'phuong', muc_do: 'BINH_THUONG', gui: 30, mo_ta: 'Điều hòa chảy nước xuống bàn làm việc gần cửa sổ.',
+    buoc: [{ lam: 'phanCong', ktv: 'binh', sau: 2, ghiChu: 'Kiểm tra ống thoát nước dàn lạnh.', ghiChuDv: 'Đã giao cán bộ kỹ thuật kiểm tra.' }] },
+  { phong: 'A3-104', tb: 'MI', dv: 'huy', muc_do: 'BINH_THUONG', gui: 110, mo_ta: 'Máy kẹt giấy liên tục ở khay 2, bản in có vệt đen dọc trang.',
+    buoc: [{ lam: 'phanCong', ktv: 'duc', sau: 3 }] },
+  { phong: 'A6-401', tb: 'DT', dv: 'phuong', muc_do: 'KHAN_CAP', gui: 6, mo_ta: 'Micro không dây mất tiếng, loa rè khi tăng âm lượng. Hội trường có hội thảo sáng mai.',
+    buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 1 }, { lam: 'doiKtv', ktv: 'duc', sau: 1, lyDo: 'KTV Hoa đang xử lý sự cố ở nhà A7' }] },
+  { phong: 'A7-304', tb: 'MT', dv: 'huy', muc_do: 'BINH_THUONG', gui: 48, mo_ta: 'Máy tính bục giảng không xuất hình sang máy chiếu qua cổng HDMI.',
+    buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 2 }] },
 
   // ---- DANG_SUA (3)
-  { phong: 'D3-101', tb: 'QU', sv: 'an', muc_do: 'BINH_THUONG', gui: 20, mo_ta: 'Quạt trần số 2 không quay, có tiếng ù ở hộp số.',
+  { phong: 'A2-201', tb: 'DH', dv: 'phuong', muc_do: 'BINH_THUONG', gui: 20, mo_ta: 'Điều hòa giảng đường không lạnh, dàn lạnh có tiếng ù.',
     buoc: [{ lam: 'phanCong', ktv: 'binh', sau: 2 }, { lam: 'batDau', sau: 3 }] },
-  { phong: 'C7-216', tb: 'OD', sv: 'minh', muc_do: 'KHAN_CAP', gui: 100, mo_ta: 'Ổ điện bàn thí nghiệm số 3 mất điện hoàn toàn.',
+  { phong: 'A7-402', tb: 'TN', dv: 'trang', muc_do: 'KHAN_CAP', gui: 100, mo_ta: 'Kính hiển vi bàn số 3 mất đèn chiếu sáng, nhóm thực tập không quan sát được tiêu bản.',
     buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 1 }, { lam: 'batDau', sau: 20 }] },
-  { phong: 'TC-401', tb: 'MC', sv: 'an', muc_do: 'BINH_THUONG', gui: 26, mo_ta: 'Máy chiếu hội trường hình bị ám vàng, chữ mờ.',
+  { phong: 'A3-406', tb: 'AL', dv: 'trang', muc_do: 'BINH_THUONG', gui: 26, mo_ta: 'Nồi hấp không lên đủ áp, chu trình hấp kéo dài gấp đôi bình thường.',
     buoc: [{ lam: 'phanCong', ktv: 'duc', sau: 2 }, { lam: 'batDau', sau: 16 }] },
 
   // ---- CHO_NGHIEM_THU (4: 2 tại chỗ, 2 không khắc phục)
-  { phong: 'D5-305', tb: 'DE', sv: 'ha', muc_do: 'BINH_THUONG', gui: 70, mo_ta: 'Dãy đèn sát cửa sổ tắt hẳn, công tắc bật không có tác dụng.',
+  { phong: 'A2-301', tb: 'GD', dv: 'huy', muc_do: 'BINH_THUONG', gui: 70, mo_ta: 'Mô hình CPR không báo độ sâu ép ngực lên máy tính bảng, đèn chỉ thị tắt.',
     buoc: [{ lam: 'phanCong', ktv: 'binh', sau: 2 }, { lam: 'batDau', sau: 18 },
-      { lam: 'baoTaiCho', sau: 3, anhSau: true, dong: [['Thay bóng đèn LED tube 1,2 m', 2, 'Bóng dự phòng kho'], ['Thay công tắc đôi', 1, '']] }] },
-  { phong: 'D9-304', tb: 'MC', sv: 'minh', muc_do: 'KHAN_CAP', gui: 50, mo_ta: 'Máy chiếu tự tắt sau khoảng 10 phút sử dụng.',
+      { lam: 'baoTaiCho', sau: 3, anhSau: true, dong: [['Thay pin cảm biến', 2, 'Pin dự phòng kho'], ['Ghép nối lại bluetooth với máy tính bảng', 1, '']] }] },
+  { phong: 'A7-101', tb: 'MC', dv: 'phuong', muc_do: 'KHAN_CAP', gui: 50, mo_ta: 'Máy chiếu tự tắt sau khoảng 10 phút sử dụng.',
     buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 1 }, { lam: 'batDau', sau: 2 },
       { lam: 'baoTaiCho', sau: 2, dong: [['Vệ sinh lưới lọc gió, quạt tản nhiệt', 1, ''], ['Thay cáp VGA', 1, 'Cáp cũ gãy chân']] }] },
-  { phong: 'D3-201', tb: 'DH', sv: 'an', muc_do: 'BINH_THUONG', gui: 120, mo_ta: 'Điều hòa bật lên chỉ có quạt gió, không ra hơi lạnh.',
-    buoc: [{ lam: 'phanCong', ktv: 'duc', sau: 2 }, { lam: 'batDau', sau: 20 },
+  { phong: 'A1-114', tb: 'DH', dv: 'phuong', muc_do: 'BINH_THUONG', gui: 120, mo_ta: 'Điều hòa bật lên chỉ có quạt gió, không ra hơi lạnh.',
+    buoc: [{ lam: 'phanCong', ktv: 'binh', sau: 2 }, { lam: 'batDau', sau: 20 },
       { lam: 'baoKhong', sau: 4, bienBan: { tinhTrang: 'Máy nén không chạy, quạt dàn nóng vẫn quay bình thường.', nguyenNhan: 'Hỏng block máy nén.', thueSua: 'Thuê đơn vị bảo trì điều hòa thay block máy nén.' } }] },
-  { phong: 'TC-201', tb: 'DH', sv: 'ha', muc_do: 'BINH_THUONG', gui: 140, mo_ta: 'Điều hòa báo lỗi, đèn nháy liên tục, không điều khiển được.',
-    buoc: [{ lam: 'phanCong', ktv: 'duc', sau: 3 }, { lam: 'batDau', sau: 18 },
+  { phong: 'A6-305', tb: 'DH', dv: 'phuong', muc_do: 'BINH_THUONG', gui: 140, mo_ta: 'Điều hòa báo lỗi, đèn nháy liên tục, không điều khiển được.',
+    buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 3 }, { lam: 'batDau', sau: 18 },
       { lam: 'baoKhong', sau: 3, bienBan: { tinhTrang: 'Dàn lạnh báo lỗi U4, không nhận lệnh từ điều khiển.', nguyenNhan: 'Hỏng bo mạch điều khiển dàn lạnh.', muaVatTu: 'Mua 01 bo mạch điều khiển dàn lạnh đúng model.' } }] },
 
   // ---- CHUYEN_XU_LY (2)
-  { phong: 'D9-402', tb: 'DH', sv: 'minh', muc_do: 'BINH_THUONG', gui: 300, mo_ta: 'Điều hòa phòng thí nghiệm chạy nhưng không lạnh, có tiếng kêu lạch cạch.',
-    buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 2 }, { lam: 'batDau', sau: 18 },
-      { lam: 'baoKhong', sau: 4, bienBan: { tinhTrang: 'Máy chạy ồn, áp suất gas thấp.', nguyenNhan: 'Rò gas ở dàn nóng, quạt dàn nóng mòn bạc.', thueSua: 'Thuê đơn vị sửa: hàn ống, nạp gas, thay quạt dàn nóng.' } },
+  { phong: 'A3-204', tb: 'AL', dv: 'trang', muc_do: 'BINH_THUONG', gui: 300, mo_ta: 'Nồi hấp rò hơi ở gioăng cửa, đồng hồ áp suất báo không ổn định.',
+    buoc: [{ lam: 'phanCong', ktv: 'duc', sau: 2 }, { lam: 'batDau', sau: 18 },
+      { lam: 'baoKhong', sau: 4, bienBan: { tinhTrang: 'Gioăng cửa nứt, đồng hồ áp suất lệch so với đồng hồ chuẩn.', nguyenNhan: 'Gioăng lão hóa; đồng hồ áp suất hỏng.', thueSua: 'Thuê hãng thay gioăng, thay và kiểm định lại đồng hồ áp suất.' } },
       { lam: 'chuyenPA', sau: 24, phuongAn: 'THUE_NGOAI', soToTrinh: 'TT-112/QTVT' }] },
-  { phong: 'C7-305', tb: 'MC', sv: 'an', muc_do: 'KHAN_CAP', gui: 240, mo_ta: 'Máy chiếu không lên nguồn, có mùi khét.',
+  { phong: 'A7-203', tb: 'YT', dv: 'huy', muc_do: 'KHAN_CAP', gui: 240, mo_ta: 'Monitor theo dõi bệnh nhân không lên nguồn, có mùi khét.',
     buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 1 }, { lam: 'batDau', sau: 3 },
-      { lam: 'baoKhong', sau: 3, bienBan: { tinhTrang: 'Không lên nguồn, bo nguồn có vết cháy.', nguyenNhan: 'Cháy bo nguồn; máy đã dùng lâu năm.', thanhLy: 'Đề nghị thanh lý, mua máy chiếu mới thay thế.' } },
+      { lam: 'baoKhong', sau: 3, bienBan: { tinhTrang: 'Không lên nguồn, bo nguồn có vết cháy.', nguyenNhan: 'Cháy bo nguồn; máy đã dùng lâu năm.', thanhLy: 'Đề nghị thanh lý, mua monitor mới thay thế.' } },
       { lam: 'chuyenPA', sau: 20, phuongAn: 'THANH_LY', soToTrinh: 'TT-118/QTVT' }] },
 
   // ---- HOAN_THANH (5)
-  { phong: 'D3-301', tb: 'BA', sv: 'ha', muc_do: 'BINH_THUONG', gui: 500, mo_ta: 'Bảng bị lỏng một bên, nghiêng khi viết.',
+  { phong: 'A2-401', tb: 'GD', dv: 'huy', muc_do: 'BINH_THUONG', gui: 500, mo_ta: 'Mô hình CPR rách lớp da ngực, không dùng được để thực hành ép tim.',
     buoc: [{ lam: 'phanCong', ktv: 'binh', sau: 2 }, { lam: 'batDau', sau: 18 },
-      { lam: 'baoTaiCho', sau: 2, anhSau: true, dong: [['Bắt lại vít nở giá treo bảng', 4, '']] }, { lam: 'nghiemThu', sau: 20 }] },
-  { phong: 'D5-204', tb: 'MC', sv: 'an', muc_do: 'KHAN_CAP', gui: 400, mo_ta: 'Máy chiếu hình rất tối, gần như không nhìn thấy chữ.',
+      { lam: 'baoTaiCho', sau: 2, anhSau: true, dong: [['Thay lớp da ngực mô hình', 1, 'Phụ kiện dự phòng kho']] }, { lam: 'nghiemThu', sau: 20 }] },
+  { phong: 'A2-201', tb: 'MC', dv: 'phuong', muc_do: 'KHAN_CAP', gui: 400, mo_ta: 'Máy chiếu hình rất tối, gần như không nhìn thấy chữ.',
     buoc: [{ lam: 'phanCong', ktv: 'binh', sau: 1 }, { lam: 'batDau', sau: 2 },
       { lam: 'baoTaiCho', sau: 2, dong: [['Thay bóng đèn máy chiếu', 1, 'Bóng dự phòng kho']] },
       { lam: 'lamLai', sau: 20, lyDo: 'Hình vẫn mờ, chưa căn chỉnh tiêu cự' },
       { lam: 'batDau', sau: 16 },
       { lam: 'baoTaiCho', sau: 2, anhSau: true, dong: [['Thay bóng đèn máy chiếu', 1, 'Bóng dự phòng kho'], ['Căn chỉnh tiêu cự và keystone', 1, '']] },
       { lam: 'nghiemThu', sau: 6 }] },
-  { phong: 'TC-502', tb: 'QU', sv: 'minh', muc_do: 'BINH_THUONG', gui: 600, mo_ta: 'Quạt trần quay chậm dù đã bật số lớn nhất.',
-    buoc: [{ lam: 'phanCong', ktv: 'duc', sau: 3 }, { lam: 'batDau', sau: 18 },
-      { lam: 'baoTaiCho', sau: 2, anhSau: true, dong: [['Thay tụ quạt 2,5 µF', 1, '']] }, { lam: 'nghiemThu', sau: 22 }] },
-  { phong: 'C7-201', tb: 'DH', sv: 'ha', muc_do: 'BINH_THUONG', gui: 700, mo_ta: 'Điều hòa chạy yếu, phòng không mát.',
+  { phong: 'A6-502', tb: 'MI', dv: 'phuong', muc_do: 'BINH_THUONG', gui: 600, mo_ta: 'Máy in phòng đọc in ra chữ mờ, nhiều trang trắng.',
+    buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 3 }, { lam: 'batDau', sau: 18 },
+      { lam: 'baoTaiCho', sau: 2, anhSau: true, dong: [['Thay hộp mực', 1, ''], ['Vệ sinh trống và trục kéo giấy', 1, '']] }, { lam: 'nghiemThu', sau: 22 }] },
+  { phong: 'A7-304', tb: 'DH', dv: 'huy', muc_do: 'BINH_THUONG', gui: 700, mo_ta: 'Điều hòa chạy yếu, giảng đường không mát.',
     buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 2 }, { lam: 'batDau', sau: 18 },
       { lam: 'baoKhong', sau: 3, bienBan: { tinhTrang: 'Máy chạy nhưng dòng điện thấp, dàn lạnh không đủ lạnh.', nguyenNhan: 'Tụ máy nén yếu, thiếu gas.', muaVatTu: 'Mua 01 tụ máy nén 35 µF và gas R32 để nạp bổ sung.' } },
       { lam: 'chuyenPA', sau: 24, phuongAn: 'MUA_VAT_TU', soToTrinh: 'TT-097/QTVT' },
       { lam: 'dong', sau: 120, ketQua: 'Đã thay tụ và nạp gas, điều hòa chạy bình thường.', soBienBan: 'BB-087/2026', tinhTrangTB: 'HOAT_DONG' }] },
-  { phong: 'D9-101', tb: 'BG', sv: 'minh', muc_do: 'BINH_THUONG', gui: 800, mo_ta: 'Dãy ghế hàng 5 gãy chân, ngồi bị lật.',
-    buoc: [{ lam: 'phanCong', ktv: 'hoa', sau: 2 }, { lam: 'batDau', sau: 20 },
-      { lam: 'baoKhong', sau: 2, bienBan: { tinhTrang: 'Khung ghế gãy 2 chân, gỉ sét nhiều mối hàn.', nguyenNhan: 'Hết niên hạn sử dụng, khung kim loại mục.', thanhLy: 'Đề nghị thanh lý, mua bộ bàn ghế mới.' } },
+  { phong: 'A3-305', tb: 'MT', dv: 'huy', muc_do: 'BINH_THUONG', gui: 800, mo_ta: 'Máy tính không khởi động, bộ nguồn có mùi khét.',
+    buoc: [{ lam: 'phanCong', ktv: 'duc', sau: 2 }, { lam: 'batDau', sau: 20 },
+      { lam: 'baoKhong', sau: 2, bienBan: { tinhTrang: 'Bộ nguồn cháy, bo mạch chủ phồng tụ.', nguyenNhan: 'Máy dùng quá niên hạn, hỏng nguồn và bo mạch chủ.', thanhLy: 'Đề nghị thanh lý, cấp máy tính mới.' } },
       { lam: 'chuyenPA', sau: 30, phuongAn: 'THANH_LY', soToTrinh: 'TT-090/QTVT' },
-      { lam: 'dong', sau: 200, ketQua: 'Đã thanh lý bộ cũ và lắp bộ bàn ghế mới.', soBienBan: 'BB-079/2026', tinhTrangTB: 'THANH_LY' }] },
+      { lam: 'dong', sau: 200, ketQua: 'Đã thanh lý máy cũ và bàn giao máy tính mới.', soBienBan: 'BB-079/2026', tinhTrangTB: 'THANH_LY' }] },
 
   // ---- TU_CHOI (2)
-  { phong: 'D3-401', tb: 'LM', sv: 'an', muc_do: 'BINH_THUONG', gui: 90, mo_ta: 'Loa hội trường không có tiếng.',
+  { phong: 'A1-401', tb: 'DT', dv: 'phuong', muc_do: 'BINH_THUONG', gui: 90, mo_ta: 'Loa hội trường không có tiếng.',
     buoc: [{ lam: 'tuChoi', sau: 3, lyDo: 'Kiểm tra thấy loa hoạt động bình thường, do chưa bật nguồn ampli.' }] },
-  { phong: 'C7-102', khac: 'Khác', sv: 'ha', muc_do: 'BINH_THUONG', gui: 75, mo_ta: 'Phòng thiếu ổ cắm sạc laptop, đề nghị lắp thêm cho dãy bàn giữa.',
-    buoc: [{ lam: 'tuChoi', sau: 4, lyDo: 'Không thuộc phạm vi sửa chữa; đề nghị lắp mới gửi qua phòng Quản trị.' }] },
+  { phong: 'A6-201', khac: 'Khác', dv: 'phuong', muc_do: 'BINH_THUONG', gui: 75, mo_ta: 'Phòng đọc thiếu ổ cắm sạc laptop, đề nghị lắp thêm cho dãy bàn giữa.',
+    buoc: [{ lam: 'tuChoi', sau: 4, lyDo: 'Đây là đề nghị lắp mới, không thuộc phạm vi sửa chữa, bảo trì của QT.06.' }] },
 
   // ---- DA_HUY (1)
-  { phong: 'D5-104', tb: 'DH', sv: 'minh', muc_do: 'BINH_THUONG', gui: 160, mo_ta: 'Điều hòa không bật được bằng điều khiển.',
+  { phong: 'A3-104', tb: 'DH', dv: 'huy', muc_do: 'BINH_THUONG', gui: 160, mo_ta: 'Điều hòa không bật được bằng điều khiển.',
     buoc: [{ lam: 'huy', sau: 1 }] },
 ];
 
 // ---------------------------------------------------------------- Tiện ích
-// Giờ hành chính cho dữ liệu mẫu (giờ VN): SV gửi trong khoảng 7:00–21:00,
+// Giờ hành chính cho dữ liệu mẫu (giờ VN): ĐVSD gửi trong khoảng 7:00–21:00,
 // QL/KTV xử lý trong 7:30–17:30 các ngày thứ Hai–Sáu.
 const MOT_NGAY = 24 * 3600e3;
 const LECH_VN = 7 * 3600e3;
@@ -246,11 +252,11 @@ function main() {
 
   const napDanhMuc = db.transaction(() => {
     // Tài khoản
-    const themND = db.prepare(`INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro, ma_so, so_dien_thoai, trang_thai)
-                               VALUES (?, ?, ?, ?, ?, ?, 'HOAT_DONG')`);
+    const themND = db.prepare(`INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro, ma_so, don_vi, so_dien_thoai, trang_thai)
+                               VALUES (?, ?, ?, ?, ?, ?, ?, 'HOAT_DONG')`);
     for (const t of TAI_KHOAN) {
       const hash = bcrypt.hashSync(MAT_KHAU_DEMO, 10);
-      idND[t.khoa] = themND.run(t.email, hash, t.ho_ten, t.vai_tro, t.ma_so, t.sdt).lastInsertRowid;
+      idND[t.khoa] = themND.run(t.email, hash, t.ho_ten, t.vai_tro, t.ma_so, t.don_vi, t.sdt).lastInsertRowid;
       tenND[t.khoa] = t.ho_ten;
     }
 
@@ -321,7 +327,7 @@ function main() {
   }
 
   const q = {
-    themYC: db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, sinh_vien_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
+    themYC: db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, nguoi_de_nghi_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
                           trang_thai, thoi_gian_gui, thoi_gian_cap_nhat)
                         VALUES (?, ?, ?, ?, ?, ?, ?, 'MOI', ?, ?)`),
     capNhat: (id, cot) => {
@@ -354,16 +360,16 @@ function main() {
       const t0 = yc.tgGui;
       let tt = 'MOI';
       let ktvHienTai = null;
-      const sv = idND[yc.sv];
+      const dv = idND[yc.dv];
       const ql = idND.ql;
       const tbId = yc.thietBi ? yc.thietBi.id : null;
 
-      // Bước 1: SV gửi
+      // Bước 1: đơn vị sử dụng gửi phiếu M.01
       const tGui = gioVN(t0);
-      yc.id = q.themYC.run(yc.ma, sv, yc.p.id, tbId, yc.loai.id, yc.muc_do, yc.mo_ta, tGui, tGui).lastInsertRowid;
-      q.lichSu.run(yc.id, sv, null, 'MOI', 'Gửi yêu cầu', tGui);
-      luuAnh(yc, 'TRUOC', 1, sv);
-      if (yc.muc_do === 'KHAN_CAP') luuAnh(yc, 'TRUOC', 2, sv);
+      yc.id = q.themYC.run(yc.ma, dv, yc.p.id, tbId, yc.loai.id, yc.muc_do, yc.mo_ta, tGui, tGui).lastInsertRowid;
+      q.lichSu.run(yc.id, dv, null, 'MOI', 'Gửi yêu cầu', tGui);
+      luuAnh(yc, 'TRUOC', 1, dv);
+      if (yc.muc_do === 'KHAN_CAP') luuAnh(yc, 'TRUOC', 2, dv);
 
       const chuyen = (nguoi, den, noiDung, tg, cot = {}) => {
         q.lichSu.run(yc.id, nguoi, tt, den, noiDung, tg);
@@ -383,7 +389,7 @@ function main() {
           case 'phanCong': {
             const han = giaoViec(b.ktv, tg, b.ghiChu);
             chuyen(ql, 'DA_PHAN_CONG', `Tiếp nhận & phân công cho ${tenND[b.ktv]}. Hạn kiểm tra: ${dinhDang(han)}`, tg,
-              { nguoi_tiep_nhan_id: ql, thoi_gian_tiep_nhan: tg, ...(b.ghiChuSv ? { ghi_chu_ql: b.ghiChuSv } : {}) });
+              { nguoi_tiep_nhan_id: ql, thoi_gian_tiep_nhan: tg, ...(b.ghiChuDv ? { ghi_chu_ql: b.ghiChuDv } : {}) });
             break;
           }
           case 'doiKtv': {
@@ -397,7 +403,7 @@ function main() {
             chuyen(ql, 'TU_CHOI', `Từ chối: ${b.lyDo}`, tg, { ly_do_tu_choi: b.lyDo });
             break;
           case 'huy':
-            chuyen(sv, 'DA_HUY', 'Sinh viên hủy yêu cầu', tg);
+            chuyen(dv, 'DA_HUY', 'Đơn vị sử dụng hủy yêu cầu', tg);
             break;
           case 'batDau':
             chuyen(idND[ktvHienTai], 'DANG_SUA', 'Bắt đầu kiểm tra', tg);
@@ -467,7 +473,7 @@ function main() {
                               GROUP BY n.id ORDER BY n.id`).all();
   console.log(`  Yêu cầu theo nhà: ${theoNha.map((r) => `${r.ma_nha}: ${r.n}`).join(' · ')}`);
   console.log(`  Tài khoản mẫu (mật khẩu ${MAT_KHAU_DEMO}):`);
-  for (const t of TAI_KHOAN) console.log(`    ${t.vai_tro.padEnd(14)} ${t.email}  (${t.ho_ten})`);
+  for (const t of TAI_KHOAN) console.log(`    ${t.vai_tro.padEnd(15)} ${t.email}  (${t.ho_ten} · ${t.don_vi})`);
   db.close();
 }
 

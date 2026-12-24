@@ -23,7 +23,7 @@ const O_SO_LIEU = [
 const SAP_XEP = { 'khan-cap': 'Khẩn cấp lên đầu', 'moi-nhat': 'Mới nhất' };
 const CHE_DO = { 'danh-sach': 'Danh sách', 'theo-nha': 'Theo nhà' };
 
-// "Nguyễn Hoàng An" -> "N.H. An" (cột Sinh viên như mockup Q01)
+// "Đỗ Thu Trang" -> "Đ.T. Trang" (cột Đơn vị khi tài khoản chưa ghi đơn vị)
 function tenVietTat(hoTen) {
   const t = String(hoTen || '').trim().split(/\s+/);
   if (t.length < 2) return hoTen || '';
@@ -142,9 +142,9 @@ function danhSachYeuCau(boLoc) {
   if (boLoc.den) { dk.push('y.thoi_gian_gui <= ?'); ts.push(`${boLoc.den} 23:59:59`); }
   if (boLoc.q) {
     const mau = `%${boLoc.q.replace(KY_TU_LIKE, (c) => '\\' + c)}%`;
-    dk.push(`(y.ma_yeu_cau LIKE ? ESCAPE '\\' OR sv.ma_so LIKE ? ESCAPE '\\' OR sv.ho_ten LIKE ? ESCAPE '\\'
+    dk.push(`(y.ma_yeu_cau LIKE ? ESCAPE '\\' OR dv.ma_so LIKE ? ESCAPE '\\' OR dv.ho_ten LIKE ? ESCAPE '\\' OR dv.don_vi LIKE ? ESCAPE '\\'
              OR (n.ma_nha || '-' || p.ma_phong) LIKE ? ESCAPE '\\' OR t.ma_tai_san LIKE ? ESCAPE '\\')`);
-    ts.push(mau, mau, mau, mau, mau);
+    ts.push(mau, mau, mau, mau, mau, mau);
   }
   const where = dk.length ? `WHERE ${dk.join(' AND ')}` : '';
   // "Khẩn cấp lên đầu": yêu cầu khẩn cấp còn đang xử lý dở lên trước, còn lại mới nhất trước
@@ -157,7 +157,7 @@ function danhSachYeuCau(boLoc) {
       JOIN phong p ON p.id = y.phong_id
       JOIN toa_nha n ON n.id = p.toa_nha_id
       JOIN loai_thiet_bi l ON l.id = y.loai_thiet_bi_id
-      JOIN nguoi_dung sv ON sv.id = y.sinh_vien_id
+      JOIN nguoi_dung dv ON dv.id = y.nguoi_de_nghi_id
       LEFT JOIN thiet_bi t ON t.id = y.thiet_bi_id
       LEFT JOIN phan_cong pc ON pc.yeu_cau_id = y.id AND pc.con_hieu_luc = 1
       LEFT JOIN nguoi_dung k ON k.id = pc.ktv_id
@@ -172,7 +172,7 @@ function danhSachYeuCau(boLoc) {
 
   const dong = db.prepare(`
     SELECT y.id, y.ma_yeu_cau, y.thoi_gian_gui, y.muc_do, y.trang_thai, n.id AS nha_id, n.ma_nha, p.ma_phong,
-           l.ten_loai, sv.ho_ten AS ten_sv, sv.ma_so AS mssv, k.ho_ten AS ten_ktv, pc.han_hoan_thanh
+           l.ten_loai, dv.ho_ten AS ten_nguoi_de_nghi, dv.ma_so AS ma_can_bo, dv.don_vi, k.ho_ten AS ten_ktv, pc.han_hoan_thanh
     ${tu} ORDER BY ${theoNha ? 'n.id, ' : ''}${orderBy} ${gioiHan}`).all(...ts)
     .map((r) => ({
       id: r.id,
@@ -183,8 +183,8 @@ function danhSachYeuCau(boLoc) {
       thietBi: r.ten_loai,
       maNha: r.ma_nha,
       phong: `${r.ma_nha}-${r.ma_phong}`,
-      sv: tenVietTat(r.ten_sv),
-      svDayDu: `${r.ten_sv} · ${r.mssv || ''}`,
+      dv: r.don_vi || tenVietTat(r.ten_nguoi_de_nghi),
+      dvDayDu: `${r.ten_nguoi_de_nghi} · ${r.ma_can_bo || ''}${r.don_vi ? ' · ' + r.don_vi : ''}`,
       ktv: r.ten_ktv || null,
       han: r.han_hoan_thanh,
       quaHan: quaHan(r.trang_thai, r.han_hoan_thanh, bayGio),
@@ -208,12 +208,12 @@ function danhSachYeuCau(boLoc) {
 }
 
 // ---------------------------------------------------------------- Q02
-const NHAN_VAI_TRO = { SINH_VIEN: 'SV', QUAN_LY: 'QL', KY_THUAT_VIEN: 'KTV' };
+const NHAN_VAI_TRO = { DON_VI_SU_DUNG: 'ĐVSD', QUAN_LY: 'QL', KY_THUAT_VIEN: 'KTV' };
 
 // Tên thao tác trong lịch sử, suy ra từ cặp (từ, sang) – mỗi cặp ứng với đúng 1 dòng bảng 5.1
 function tenThaoTac(tu, den) {
   if (!tu) return 'Gửi yêu cầu';
-  if (tu === den && !Object.values(yeuCau.BANG_CHUYEN).some((b) => b.tu === tu && b.den === den)) return 'Cập nhật ghi chú cho SV';
+  if (tu === den && !Object.values(yeuCau.BANG_CHUYEN).some((b) => b.tu === tu && b.den === den)) return 'Cập nhật ghi chú cho đơn vị';
   const b = Object.values(yeuCau.BANG_CHUYEN).find((x) => x.tu === tu && x.den === den);
   return b ? b.ten : `${tu} → ${den}`;
 }
@@ -223,12 +223,12 @@ function chiTietYeuCau(id) {
   const yc = db.prepare(`
     SELECT y.*, n.id AS nha_id, n.ma_nha, n.ten_nha, p.ma_phong, l.ten_loai,
            t.ten_thiet_bi, t.ma_tai_san, t.model_hang, t.tinh_trang AS tinh_trang_tb, t.han_bao_hanh,
-           sv.ho_ten AS ten_sv, sv.ma_so AS mssv, sv.email AS email_sv
+           dv.ho_ten AS ten_nguoi_de_nghi, dv.ma_so AS ma_can_bo, dv.email AS email_nguoi_de_nghi, dv.don_vi
       FROM yeu_cau y
       JOIN phong p ON p.id = y.phong_id
       JOIN toa_nha n ON n.id = p.toa_nha_id
       JOIN loai_thiet_bi l ON l.id = y.loai_thiet_bi_id
-      JOIN nguoi_dung sv ON sv.id = y.sinh_vien_id
+      JOIN nguoi_dung dv ON dv.id = y.nguoi_de_nghi_id
       LEFT JOIN thiet_bi t ON t.id = y.thiet_bi_id
      WHERE y.id = ?`).get(id);
   if (!yc) return null;

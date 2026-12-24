@@ -21,8 +21,8 @@ p { margin: 0 0 4px; }
   background: transparent; color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
 }
 .thanh-in__nut:hover { border-color: #fff; }
-.thanh-in__nut--chinh { background: #c8102e; border-color: #c8102e; }
-.thanh-in__nut--chinh:hover { background: #a50d26; }
+.thanh-in__nut--chinh { background: #890c25; border-color: #890c25; }
+.thanh-in__nut--chinh:hover { background: #6e0a1e; }
 
 /* ---------- Tờ giấy */
 .to-giay {
@@ -31,6 +31,8 @@ p { margin: 0 0 4px; }
 }
 .trang-in--ngang .to-giay { width: 297mm; min-height: 210mm; }
 
+.dau-quy-trinh { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; padding-bottom: 2px; border-bottom: 1px solid #000; font-style: italic; font-size: 12pt; }
+.dau-giay--trai { justify-content: flex-start; }
 .ky-hieu { text-align: right; font-weight: bold; font-style: italic; margin-bottom: 10px; }
 .dau-giay { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .dau-giay__trai, .dau-giay__phai { text-align: center; }

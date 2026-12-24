@@ -31,13 +31,13 @@ let server; let goc;
 test.before(async () => {
   const db = layCsdl();
   const hash = bcrypt.hashSync(MAT_KHAU, 4);
-  const them = db.prepare(`INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro, ma_so, trang_thai) VALUES (?, ?, ?, ?, ?, 'HOAT_DONG')`);
-  const tao = (khoa, email, ten, vaiTro, maSo) => { nd[khoa] = { id: them.run(email, hash, ten, vaiTro, maSo).lastInsertRowid, email, ho_ten: ten, vai_tro: vaiTro }; };
-  tao('ql', 'quanly@hust.edu.vn', 'Nguyễn Thị Lan', 'QUAN_LY', 'NV1');
-  tao('binh', 'binh@hust.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN', 'NV2');
-  tao('hoa', 'hoa@hust.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN', 'NV3');
-  tao('an', 'an.nh225001@sis.hust.edu.vn', 'Nguyễn Hoàng An', 'SINH_VIEN', '20225001');
-  tao('ha', 'ha.tt225002@sis.hust.edu.vn', 'Trần Thu Hà', 'SINH_VIEN', '20225002');
+  const them = db.prepare(`INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro, ma_so, don_vi, trang_thai) VALUES (?, ?, ?, ?, ?, ?, 'HOAT_DONG')`);
+  const tao = (khoa, email, ten, vaiTro, maSo, donVi = null) => { nd[khoa] = { id: them.run(email, hash, ten, vaiTro, maSo, donVi).lastInsertRowid, email, ho_ten: ten, vai_tro: vaiTro }; };
+  tao('ql', 'quanly@hmu.edu.vn', 'Nguyễn Thị Lan', 'QUAN_LY', 'NV1');
+  tao('binh', 'binh@hmu.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN', 'NV2');
+  tao('hoa', 'hoa@hmu.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN', 'NV3');
+  tao('an', 'dothutrang@hmu.edu.vn', 'Đỗ Thu Trang', 'DON_VI_SU_DUNG', 'CB0215', 'Bộ môn Vi sinh');
+  tao('ha', 'tranthuha@hmu.edu.vn', 'Trần Thu Hà', 'DON_VI_SU_DUNG', 'CB0216', 'Bộ môn Giải phẫu');
 
   for (const ma of ['D3', 'C7']) {
     const nha = db.prepare('INSERT INTO toa_nha (ma_nha, ten_nha) VALUES (?, ?)').run(ma, `Nhà ${ma}`).lastInsertRowid;
@@ -53,6 +53,7 @@ test.before(async () => {
 
 test.after(() => {
   server.close();
+  try { layCsdl().close(); } catch { /* đã đóng */ }
   fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
 });
 
@@ -72,7 +73,7 @@ function taoYC({ tt = 'DA_PHAN_CONG', sv = 'an', ktv = 'binh', nha = 'D3', moTa 
   }
   const t = gioVN();
   const ma = `YC-2026-${String(++soYC).padStart(4, '0')}`;
-  const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, sinh_vien_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
+  const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, nguoi_de_nghi_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
                            trang_thai, thoi_gian_gui, thoi_gian_cap_nhat) VALUES (?, ?, ?, ?, ?, 'BINH_THUONG', ?, 'MOI', ?, ?)`)
     .run(ma, nd[sv].id, phong[nha], thietBi, loai, moTa, t, t).lastInsertRowid;
   if (tt === 'MOI') return { id, ma, thietBi };
@@ -136,7 +137,7 @@ test('Q06: nội dung các cột đúng mẫu M.02 (xác nhận, ngày hoàn th�
   assert.equal(so.COT.length, 8);
   assert.deepEqual(so.COT, ['STT', 'Ngày tháng', 'Thiết bị gặp sự cố', 'Đơn vị sử dụng', 'Tình trạng sự cố', 'Xác nhận', 'Ngày hoàn thành xử lý sự cố', 'Ghi chú']);
   assert.match(d(xong).ngay, /^\d{2}\/\d{2}\/\d{4}$/);
-  assert.equal(d(xong).donVi, 'D3-301');
+  assert.equal(d(xong).donVi, 'Bộ môn Vi sinh · D3-301', 'đơn vị của người lập phiếu · nơi đặt thiết bị');
   assert.equal(d(xong).xacNhan, 'N.T. Lan');
   assert.equal(d(xong).xacNhanDayDu, 'Nguyễn Thị Lan');
   assert.match(d(xong).ngayHoanThanh, /^\d{2}\/\d{2}\/\d{4}$/);
@@ -185,7 +186,7 @@ test('Q06 Xuất Excel: CSV có BOM UTF-8, đủ 8 cột, ô có dấu phẩy / 
 });
 
 // ================================================================ Q06 – route
-test('Q06: chỉ QL mở được trang sổ, xuất Excel, in sổ; SV / KTV bị 403', async () => {
+test('Q06: chỉ QL mở được trang sổ, xuất Excel, in sổ; ĐVSD / KTV bị 403', async () => {
   for (const khoa of ['an', 'binh']) {
     const p = await dangNhap(khoa);
     for (const duong of ['/quan-ly/so-tiep-nhan', '/quan-ly/so-tiep-nhan/xuat-excel', '/in/m02']) {
@@ -226,7 +227,8 @@ test('Q06 trang + Xuất Excel + In sổ theo cùng bộ lọc; không có ô s�
 
   const inSo = await thanTrang(await ql.get(`/in/m02?${loc}`));
   assert.ok(inSo.includes('SỔ TIẾP NHẬN THÔNG BÁO SỰ CỐ') && inSo.includes('M.02.QT&VT.06'));
-  assert.ok(inSo.includes('ĐẠI HỌC BÁCH KHOA HÀ NỘI') && inSo.includes('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'));
+  assert.ok(inSo.includes('Quy trình sửa chữa, bảo trì trang thiết bị') && !inSo.includes('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'), 'mẫu M.02 gốc không có quốc hiệu');
+  assert.ok(inSo.includes('Bộ môn Vi sinh · C7-102'), 'cột Đơn vị sử dụng lấy đơn vị của người lập phiếu');
   assert.ok(inSo.includes('@page { size: A4 landscape; }'), 'sổ in khổ ngang');
   assert.ok(inSo.includes('Từ 01/05/2024 đến 31/05/2024 · Nhà C7'));
   assert.ok(inSo.includes('Điều hòa không lạnh, có mùi khét') && !inSo.includes('Máy chiếu nhòe chữ'));
@@ -234,13 +236,13 @@ test('Q06 trang + Xuất Excel + In sổ theo cùng bộ lọc; không có ô s�
 });
 
 // ================================================================ Trang in M.01 / M.04 / M.03 – quyền
-test('In M.01: SV chỉ in yêu cầu của mình; KTV chỉ in việc đang được giao; QL in mọi yêu cầu', async () => {
+test('In M.01: ĐVSD chỉ in yêu cầu của mình; KTV chỉ in việc đang được giao; QL in mọi yêu cầu', async () => {
   const cuaAn = taoYC({ sv: 'an', ktv: 'binh', tt: 'DA_PHAN_CONG' });
   const cuaHa = taoYC({ sv: 'ha', ktv: 'hoa', tt: 'MOI' });
   const [an, binh, hoa, ql] = await Promise.all(['an', 'binh', 'hoa', 'ql'].map(dangNhap));
 
   assert.equal((await an.get(`/in/m01/${cuaAn.id}`)).status, 200);
-  assert.equal((await an.get(`/in/m01/${cuaHa.id}`)).status, 404, 'SV in yêu cầu của người khác');
+  assert.equal((await an.get(`/in/m01/${cuaHa.id}`)).status, 404, 'ĐVSD in yêu cầu của người khác');
   assert.equal((await binh.get(`/in/m01/${cuaAn.id}`)).status, 200);
   assert.equal((await hoa.get(`/in/m01/${cuaAn.id}`)).status, 404, 'KTV không được giao');
   assert.equal((await binh.get(`/in/m01/${cuaHa.id}`)).status, 404, 'yêu cầu chưa phân công');
@@ -255,21 +257,24 @@ test('In M.01: SV chỉ in yêu cầu của mình; KTV chỉ in việc đang đ�
   assert.equal((await hoa.get(`/in/m01/${cuaAn.id}`)).status, 200);
 });
 
-test('In M.01: phần I từ yêu cầu SV gửi, phần II để trống khi chưa có; đủ 2 phần và tên người ký khi đã nghiệm thu; KTV không thấy email SV', async () => {
+test('In M.01: phần I từ yêu cầu ĐVSD gửi, phần II để trống khi chưa có; đủ 2 phần và tên người ký khi đã nghiệm thu; KTV không thấy email ĐVSD', async () => {
   const moi = taoYC({ tt: 'MOI', moTa: 'Đèn chiếu mờ, nhấp nháy' });
   const xong = taoYC({ tt: 'HOAN_THANH', moTa: 'Máy chiếu tắt đột ngột' });
   const [an, ql] = await Promise.all(['an', 'ql'].map(dangNhap));
 
   let html = await thanTrang(await an.get(`/in/m01/${moi.id}`));
   assert.ok(html.includes('M.01.QT&VT.06') && html.includes('PHIẾU YÊU CẦU SỬA CHỮA TRANG THIẾT BỊ'));
-  assert.ok(html.includes('ĐẠI HỌC BÁCH KHOA HÀ NỘI') && html.includes('Độc lập - Tự do - Hạnh phúc'));
-  assert.ok(html.includes('ĐƠN VỊ: Nhà D3 – Phòng D3-301'));
-  assert.ok(html.includes('Nguyễn Hoàng An – MSSV 20225001 – an.nh225001@sis.hust.edu.vn'));
+  assert.ok(html.includes('TRƯỜNG ĐẠI HỌC Y HÀ NỘI') && html.includes('Độc lập - Tự do - Hạnh phúc'));
+  assert.ok(html.includes('ĐƠN VỊ: Bộ môn Vi sinh'));
+  assert.ok(html.includes('Kính gửi: Phòng Quản trị và Vật tư - Trang thiết bị'));
+  assert.ok(html.includes('Đơn vị Bộ môn Vi sinh đề nghị được sửa chữa'));
+  assert.ok(html.includes('Đỗ Thu Trang – mã cán bộ CB0215 – dothutrang@hmu.edu.vn'));
+  assert.ok(html.includes('phòng 301 nhà D3'));
   assert.ok(html.includes('Đèn chiếu mờ, nhấp nháy') && html.includes('Bình thường'));
-  assert.ok(html.includes('NGƯỜI ĐỀ NGHỊ') && html.includes('CÁN BỘ KỸ THUẬT') && html.includes('PHÒNG QUẢN LÝ CSVC'));
+  assert.ok(html.includes('TRƯỞNG ĐƠN VỊ') && html.includes('CÁN BỘ KỸ THUẬT') && html.includes('PHÒNG QT&VT-TTB'));
   assert.equal((html.match(/class="dong-trong"/g) || []).length, 3, 'phần II: 3 dòng trống để viết tay');
   assert.ok(html.includes('Ngày ..... tháng ..... năm 20.....'));
-  assert.ok(html.includes(`href="/sinh-vien/yeu-cau/${moi.id}"`), 'Quay lại đúng trang của SV');
+  assert.ok(html.includes(`href="/don-vi/yeu-cau/${moi.id}"`), 'Quay lại đúng trang của ĐVSD');
 
   html = await thanTrang(await ql.get(`/in/m01/${xong.id}`));
   assert.ok(html.includes('Thay bóng đèn') && html.includes('Bóng dự phòng kho') && html.includes('Vệ sinh lọc gió'));
@@ -280,28 +285,29 @@ test('In M.01: phần I từ yêu cầu SV gửi, phần II để trống khi ch
   const binh = await dangNhap('binh');
   const dangGiao = taoYC({ tt: 'CHO_NGHIEM_THU' });
   html = await thanTrang(await binh.get(`/in/m01/${dangGiao.id}`));
-  assert.ok(html.includes('Nguyễn Hoàng An') && !html.includes('@sis.hust.edu.vn'), 'KTV không thấy email SV (như K02)');
+  assert.ok(html.includes('Đỗ Thu Trang') && !html.includes(nd.an.email), 'KTV không thấy email người đề nghị (như K02)');
 });
 
-test('In M.04: QL và KTV được giao in biên bản đang hiệu lực; SV bị 403; chưa có biên bản -> 404', async () => {
+test('In M.04: QL và KTV được giao in biên bản đang hiệu lực; ĐVSD bị 403; chưa có biên bản -> 404', async () => {
   const coBB = taoYC({ tt: 'CHO_NGHIEM_THU', nha: 'C7', sv: 'ha', ktv: 'hoa', ketQua: 'KHONG_KHAC_PHUC' });
   const khongBB = taoYC({ tt: 'CHO_NGHIEM_THU', ktv: 'hoa' });
   const [ha, binh, hoa, ql] = await Promise.all(['ha', 'binh', 'hoa', 'ql'].map(dangNhap));
 
-  assert.equal((await ha.get(`/in/m04/${coBB.id}`)).status, 403, 'SV không in M.04 (UC18)');
+  assert.equal((await ha.get(`/in/m04/${coBB.id}`)).status, 403, 'ĐVSD không in M.04 (UC18)');
   assert.equal((await binh.get(`/in/m04/${coBB.id}`)).status, 404, 'KTV không được giao');
   assert.equal((await ql.get(`/in/m04/${khongBB.id}`)).status, 404);
   assert.equal((await hoa.get(`/in/m04/${coBB.id}`)).status, 200);
 
   const html = await thanTrang(await ql.get(`/in/m04/${coBB.id}`));
   assert.ok(html.includes('M.04.QT&VT.06') && html.includes('BIÊN BẢN KIỂM TRA KỸ THUẬT'));
-  assert.ok(html.includes('ĐẠI HỌC BÁCH KHOA HÀ NỘI') && html.includes('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'));
+  assert.ok(html.includes('BỘ Y TẾ') && html.includes('TRƯỜNG ĐẠI HỌC Y HÀ NỘI') && html.includes('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'));
   assert.match(html, /Thời gian: Hồi \d{2} giờ \d{2} ngày \d{2} tháng \d{2} năm \d{4}/);
-  assert.ok(html.includes('Địa điểm: Nhà C7 – Phòng C7-102'));
-  assert.ok(html.includes('Nguyễn Thị Lan') && html.includes('Lê Thị Hoa') && html.includes('Trần Thu Hà'), 'thành phần: QL, KTV, SV');
+  assert.ok(html.includes('Địa điểm: Phòng 102 nhà C7') && html.includes('Đơn vị: Bộ môn Giải phẫu'));
+  assert.ok(html.includes('Trưởng phòng Quản trị và Vật tư - TTB') && html.includes('Lê Thị Hoa') && html.includes('Trần Thu Hà'), 'thành phần: Trưởng phòng QT&VT, KTV, ĐVSD');
+  assert.ok(html.includes('Đại diện Phòng Tài chính Kế toán') && html.includes('Tần suất sử dụng'));
   assert.ok(html.includes('Máy nén không chạy') && html.includes('Hỏng block'));
   assert.ok(html.includes('Thuê đơn vị sửa chữa: Thay block, nạp gas'));
-  assert.ok(html.includes('ĐƠN VỊ SỬ DỤNG') && html.includes('P. QL CSVC'));
+  assert.ok(html.includes('ĐƠN VỊ SỬ DỤNG') && html.includes('P. QT&VT'));
 
   // Yêu cầu làm lại -> biên bản hết hiệu lực -> không in được nữa
   lam(nd.ql, coBB.id, 'lamLai', { ly_do: 'Biên bản thiếu thông tin model' });
@@ -313,7 +319,7 @@ test('Q02 / S03 / K02 / Q04 có nút In đúng chỗ (không còn nút ẩn)', a
   const [an, ql] = await Promise.all(['an', 'ql'].map(dangNhap));
   let html = await thanTrang(await ql.get(`/quan-ly/yeu-cau/${bb.id}`));
   assert.ok(html.includes(`href="/in/m01/${bb.id}"`) && html.includes(`href="/in/m04/${bb.id}"`));
-  html = await thanTrang(await an.get(`/sinh-vien/yeu-cau/${bb.id}`));
+  html = await thanTrang(await an.get(`/don-vi/yeu-cau/${bb.id}`));
   assert.ok(html.includes(`href="/in/m01/${bb.id}"`) && !html.includes('/in/m04/'));
   html = await thanTrang(await ql.get(`/quan-ly/co-so-vat-chat?tab=thiet-bi&ho-so=${bb.thietBi}`));
   assert.ok(html.includes(`href="/in/m03/${bb.thietBi}"`));

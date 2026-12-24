@@ -95,12 +95,12 @@ function chiTietViec(ktvId, yeuCauId) {
   const yc = db.prepare(`
     SELECT y.*, n.ma_nha, p.ma_phong, l.ten_loai,
            t.ten_thiet_bi, t.ma_tai_san, t.model_hang, t.tinh_trang AS tinh_trang_tb, t.han_bao_hanh,
-           sv.ho_ten AS ten_sv, sv.ma_so AS mssv
+           dv.ho_ten AS ten_nguoi_de_nghi, dv.ma_so AS ma_can_bo, dv.don_vi
       FROM yeu_cau y
       JOIN phong p ON p.id = y.phong_id
       JOIN toa_nha n ON n.id = p.toa_nha_id
       JOIN loai_thiet_bi l ON l.id = y.loai_thiet_bi_id
-      JOIN nguoi_dung sv ON sv.id = y.sinh_vien_id
+      JOIN nguoi_dung dv ON dv.id = y.nguoi_de_nghi_id
       LEFT JOIN thiet_bi t ON t.id = y.thiet_bi_id
      WHERE y.id = ?`).get(yeuCauId);
   if (!yc) return null;

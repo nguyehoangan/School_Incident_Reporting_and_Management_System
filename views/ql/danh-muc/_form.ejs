@@ -49,7 +49,7 @@
     </div>
     <div class="truong <%= loiO('loai_phong') ? 'co-loi' : '' %>">
       <label class="nhan" for="f-loai_phong">Loại phòng</label>
-      <input class="o-nhap" id="f-loai_phong" name="loai_phong" value="<%= gt('loai_phong') %>" list="ds-loai-phong" maxlength="50" placeholder="Phòng học, Phòng thí nghiệm, Hội trường…" <%- thuocTinh('loai_phong') %>>
+      <input class="o-nhap" id="f-loai_phong" name="loai_phong" value="<%= gt('loai_phong') %>" list="ds-loai-phong" maxlength="50" placeholder="Giảng đường, Phòng thực hành, Phòng thí nghiệm…" <%- thuocTinh('loai_phong') %>>
       <datalist id="ds-loai-phong"><% loaiPhongGoiY.forEach(function (x) { %><option value="<%= x %>"><% }) %></datalist>
       <% if (loiO('loai_phong')) { %><p class="loi-truong" id="loi-loai_phong"><%= loiO('loai_phong') %></p><% } %>
     </div>

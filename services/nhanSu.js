@@ -4,7 +4,7 @@ const bcrypt = require('bcrypt');
 const { layCsdl } = require('../db');
 const { LoiNghiepVu, TRANG_THAI_DANG_LAM } = require('./yeuCau');
 
-const EMAIL_KTV = /^[^\s@]+@hust\.edu\.vn$/; // KTV là cán bộ: chỉ đuôi @hust.edu.vn (SPEC Q05)
+const EMAIL_KTV = /^[^\s@]+@hmu\.edu\.vn$/; // KTV là cán bộ P. QT&VT: email @hmu.edu.vn (SPEC Q05)
 const MAT_KHAU_TOI_THIEU = 6;
 const MAT_KHAU_TOI_DA = 72; // giới hạn của bcrypt
 const TRONG = 'Mục này không được để trống';
@@ -51,7 +51,7 @@ function kiemTraHoSo(body, { moi }) {
   if (moi) {
     email = chuoi(body.email).toLowerCase();
     if (!email) loi.email = TRONG;
-    else if (!EMAIL_KTV.test(email)) loi.email = 'Email kỹ thuật viên phải có đuôi @hust.edu.vn';
+    else if (!EMAIL_KTV.test(email)) loi.email = 'Email kỹ thuật viên phải có đuôi @hmu.edu.vn';
     else if (layCsdl().prepare('SELECT 1 FROM nguoi_dung WHERE LOWER(email) = ?').get(email)) loi.email = `Email ${email} đã có tài khoản`;
 
     matKhau = String(body.mat_khau === undefined || body.mat_khau === null ? '' : body.mat_khau);

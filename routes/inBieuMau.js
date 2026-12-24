@@ -1,5 +1,5 @@
 // Trang in biểu mẫu QT.06 (SPEC mục 9, UC17, UC18): mỗi mẫu một route, khổ A4, in bằng window.print().
-//   /in/m01/:id   Phiếu yêu cầu sửa chữa (M.01)       – SV (yêu cầu của mình), QL, KTV (việc được giao)
+//   /in/m01/:id   Phiếu yêu cầu sửa chữa (M.01)       – ĐVSD (yêu cầu của mình), QL, KTV (việc được giao)
 //   /in/m04/:id   Biên bản kiểm tra kỹ thuật (M.04)   – QL, KTV (việc được giao); cần biên bản đang hiệu lực
 //   /in/m02       Sổ tiếp nhận thông báo sự cố (M.02) – QL, theo bộ lọc của Q06
 //   /in/m03/:id   Sổ theo dõi thiết bị (M.03), cột 1–8 – QL, từ Hồ sơ thiết bị (Q04)
@@ -22,7 +22,7 @@ function khongThay(res, thongDiep = 'Yêu cầu không tồn tại hoặc bạn 
 
 // Trang chi tiết để quay lại, theo vai trò
 const trangChiTiet = (vaiTro, id) => ({
-  SINH_VIEN: `/sinh-vien/yeu-cau/${id}`,
+  DON_VI_SU_DUNG: `/don-vi/yeu-cau/${id}`,
   QUAN_LY: `/quan-ly/yeu-cau/${id}`,
   KY_THUAT_VIEN: `/ky-thuat-vien/viec/${id}`,
 }[vaiTro]);
@@ -36,7 +36,7 @@ function layYeuCauDuocXem(req, res) {
 }
 
 // ---------------------------------------------------------------- M.01
-router.get('/m01/:id', chiVaiTro('SINH_VIEN', 'QUAN_LY', 'KY_THUAT_VIEN'), (req, res) => {
+router.get('/m01/:id', chiVaiTro('DON_VI_SU_DUNG', 'QUAN_LY', 'KY_THUAT_VIEN'), (req, res) => {
   const yc = layYeuCauDuocXem(req, res);
   if (!yc) return;
   res.render('in/m01', {
@@ -44,7 +44,7 @@ router.get('/m01/:id', chiVaiTro('SINH_VIEN', 'QUAN_LY', 'KY_THUAT_VIEN'), (req,
     kyHieu: 'M.01.QT&VT.06',
     quayLai: trangChiTiet(req.nguoiDung.vai_tro, yc.id),
     ...tvIn.duLieuM01(yc),
-    // K02 không hiện email SV (mục 8) – trang in của KTV cũng vậy
+    // K02 không hiện email ĐVSD (mục 8) – trang in của KTV cũng vậy
     hienEmail: req.nguoiDung.vai_tro !== 'KY_THUAT_VIEN',
   });
 });
