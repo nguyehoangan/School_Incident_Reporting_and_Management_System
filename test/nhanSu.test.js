@@ -48,11 +48,11 @@ test.before(() => {
   const db = layCsdl();
   const them = db.prepare(`INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro, ma_so) VALUES (?, 'x', ?, ?, ?)`);
   const tao = (khoa, email, ten, vaiTro) => { nd[khoa] = { id: them.run(email, ten, vaiTro, khoa).lastInsertRowid, vai_tro: vaiTro, ho_ten: ten }; };
-  tao('ql', 'ql@hust.edu.vn', 'Quản Lý', 'QUAN_LY');
-  tao('binh', 'binh@hust.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN');
-  tao('hoa', 'hoa@hust.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN');
-  tao('duc', 'duc@hust.edu.vn', 'Phạm Minh Đức', 'KY_THUAT_VIEN');
-  tao('sv', 'an@sis.hust.edu.vn', 'Nguyễn Hoàng An', 'SINH_VIEN');
+  tao('ql', 'ql@hmu.edu.vn', 'Quản Lý', 'QUAN_LY');
+  tao('binh', 'binh@hmu.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN');
+  tao('hoa', 'hoa@hmu.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN');
+  tao('duc', 'duc@hmu.edu.vn', 'Phạm Minh Đức', 'KY_THUAT_VIEN');
+  tao('sv', 'an@hmu.edu.vn', 'Đỗ Thu Trang', 'DON_VI_SU_DUNG');
 
   const themNha = db.prepare('INSERT INTO toa_nha (ma_nha, ten_nha, dang_su_dung) VALUES (?, ?, ?)');
   const themPhong = db.prepare('INSERT INTO phong (toa_nha_id, ma_phong, tang) VALUES (?, ?, 1)');
@@ -66,13 +66,16 @@ test.before(() => {
   kv.run(nd.binh.id, nha.D3); kv.run(nd.binh.id, nha.D5); kv.run(nd.duc.id, nha.D3);
 });
 
-test.after(() => fs.rmSync(THU_MUC_TAM, { recursive: true, force: true }));
+test.after(() => {
+  try { layCsdl().close(); } catch { /* đã đóng */ }
+  fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
+});
 
 function taoYC(maNha, mucDo = 'BINH_THUONG') {
   const db = layCsdl();
   const t = '2026-01-01 08:00:00';
   const ma = `YC-2026-${String(++soYC).padStart(4, '0')}`;
-  const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, sinh_vien_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta, trang_thai, thoi_gian_gui, thoi_gian_cap_nhat)
+  const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, nguoi_de_nghi_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta, trang_thai, thoi_gian_gui, thoi_gian_cap_nhat)
                          VALUES (?, ?, ?, NULL, ?, ?, 'Mô tả hư hỏng mẫu', 'MOI', ?, ?)`).run(ma, nd.sv.id, phong[maNha], loaiMC, mucDo, t, t).lastInsertRowid;
   db.prepare(`INSERT INTO lich_su_xu_ly (yeu_cau_id, nguoi_thuc_hien_id, tu_trang_thai, den_trang_thai, noi_dung, thoi_gian) VALUES (?, ?, NULL, 'MOI', 'Gửi yêu cầu', ?)`)
     .run(id, nd.sv.id, t);
@@ -88,7 +91,7 @@ const goiY = (idYC) => yeuCau.goiYKtv(idYC);
 // ---------------------------------------------------------------- Quyền
 test('chỉ Quản lý được thêm / sửa / khóa KTV và đổi khu vực phụ trách', () => {
   for (const nguoi of [nd.sv, nd.binh, null]) {
-    chan(() => nhanSu.themKtv(nguoi, { ho_ten: 'Hacker', email: 'h@hust.edu.vn', mat_khau: '123456' }), 403);
+    chan(() => nhanSu.themKtv(nguoi, { ho_ten: 'Hacker', email: 'h@hmu.edu.vn', mat_khau: '123456' }), 403);
     chan(() => nhanSu.suaKtv(nguoi, nd.hoa.id, { ho_ten: 'Đổi tên' }), 403);
     chan(() => nhanSu.khoaKtv(nguoi, nd.hoa.id), 403);
     chan(() => nhanSu.moKhoaKtv(nguoi, nd.hoa.id), 403);
@@ -99,12 +102,12 @@ test('chỉ Quản lý được thêm / sửa / khóa KTV và đổi khu vực p
 });
 
 // ---------------------------------------------------------------- Thêm / sửa KTV
-test('thêm KTV: email đuôi @hust.edu.vn và chưa tồn tại, mật khẩu ≥ 6 ký tự và được băm bcrypt', () => {
-  const kq = nhanSu.themKtv(nd.ql, { ho_ten: '  Vũ  Văn Nam ', email: 'KTV.Nam@Hust.edu.vn', so_dien_thoai: '0912 345 678', mat_khau: 'matkhau1' });
+test('thêm KTV: email đuôi @hmu.edu.vn và chưa tồn tại, mật khẩu ≥ 6 ký tự và được băm bcrypt', () => {
+  const kq = nhanSu.themKtv(nd.ql, { ho_ten: '  Vũ  Văn Nam ', email: 'KTV.Nam@Hmu.edu.vn', so_dien_thoai: '0912 345 678', mat_khau: 'matkhau1' });
   const dong = layCsdl().prepare('SELECT * FROM nguoi_dung WHERE id = ?').get(kq.id);
   assert.equal(dong.vai_tro, 'KY_THUAT_VIEN');
   assert.equal(dong.trang_thai, 'HOAT_DONG');
-  assert.equal(dong.email, 'ktv.nam@hust.edu.vn', 'email lưu chữ thường (đăng nhập cũng chuẩn hóa chữ thường)');
+  assert.equal(dong.email, 'ktv.nam@hmu.edu.vn', 'email lưu chữ thường (đăng nhập cũng chuẩn hóa chữ thường)');
   assert.equal(dong.ho_ten, 'Vũ Văn Nam');
   assert.equal(dong.so_dien_thoai, '0912345678');
   assert.notEqual(dong.mat_khau_hash, 'matkhau1');
@@ -112,32 +115,32 @@ test('thêm KTV: email đuôi @hust.edu.vn và chưa tồn tại, mật khẩu �
   assert.ok(bcrypt.compareSync('matkhau1', dong.mat_khau_hash));
   assert.ok(!bcrypt.compareSync('sai-mat-khau', dong.mat_khau_hash));
 
-  const base = { ho_ten: 'Người Mới', email: 'moi@hust.edu.vn', mat_khau: '123456' };
-  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'moi@gmail.com' })).email, /@hust\.edu\.vn/);
-  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'moi@sis.hust.edu.vn' })).email, /@hust\.edu\.vn/);
-  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'moi.hust.edu.vn' })).email, /@hust\.edu\.vn/);
+  const base = { ho_ten: 'Người Mới', email: 'moi@hmu.edu.vn', mat_khau: '123456' };
+  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'moi@gmail.com' })).email, /@hmu\.edu\.vn/);
+  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'moi@sis.hmu.edu.vn' })).email, /@hmu\.edu\.vn/);
+  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'moi.hmu.edu.vn' })).email, /@hmu\.edu\.vn/);
   assert.ok(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: '' })).email);
   // Email đã có tài khoản (cả khác hoa thường, cả của vai trò khác) -> báo trùng
-  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'binh@hust.edu.vn' })).email, /đã có tài khoản/);
-  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'BINH@HUST.EDU.VN' })).email, /đã có tài khoản/);
-  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'ql@hust.edu.vn' })).email, /đã có tài khoản/);
-  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'ktv.nam@hust.edu.vn' })).email, /đã có tài khoản/);
+  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'binh@hmu.edu.vn' })).email, /đã có tài khoản/);
+  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'BINH@HMU.EDU.VN' })).email, /đã có tài khoản/);
+  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'ql@hmu.edu.vn' })).email, /đã có tài khoản/);
+  assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, email: 'ktv.nam@hmu.edu.vn' })).email, /đã có tài khoản/);
   // Mật khẩu ngắn / thiếu, họ tên trống, số điện thoại sai
   assert.match(loiO(() => nhanSu.themKtv(nd.ql, { ...base, mat_khau: '12345' })).mat_khau, /ít nhất 6/);
   assert.ok(loiO(() => nhanSu.themKtv(nd.ql, { ...base, mat_khau: '' })).mat_khau);
   assert.ok(loiO(() => nhanSu.themKtv(nd.ql, { ...base, ho_ten: ' ' })).ho_ten);
   assert.ok(loiO(() => nhanSu.themKtv(nd.ql, { ...base, so_dien_thoai: '12ab' })).so_dien_thoai);
-  assert.equal(layCsdl().prepare(`SELECT COUNT(*) n FROM nguoi_dung WHERE email = 'moi@hust.edu.vn'`).get().n, 0, 'lỗi thì không tạo tài khoản');
+  assert.equal(layCsdl().prepare(`SELECT COUNT(*) n FROM nguoi_dung WHERE email = 'moi@hmu.edu.vn'`).get().n, 0, 'lỗi thì không tạo tài khoản');
 });
 
 test('sửa KTV: đổi họ tên, số điện thoại; không sửa được tài khoản không phải KTV', () => {
   nhanSu.suaKtv(nd.ql, nd.hoa.id, { ho_ten: 'Lê Thị Hoa (mới)', so_dien_thoai: '0987654321' });
   const d = layCsdl().prepare('SELECT ho_ten, so_dien_thoai, email FROM nguoi_dung WHERE id = ?').get(nd.hoa.id);
-  assert.deepEqual({ ...d }, { ho_ten: 'Lê Thị Hoa (mới)', so_dien_thoai: '0987654321', email: 'hoa@hust.edu.vn' });
+  assert.deepEqual({ ...d }, { ho_ten: 'Lê Thị Hoa (mới)', so_dien_thoai: '0987654321', email: 'hoa@hmu.edu.vn' });
   nhanSu.suaKtv(nd.ql, nd.hoa.id, { ho_ten: 'Lê Thị Hoa', so_dien_thoai: '' });
   assert.equal(layCsdl().prepare('SELECT so_dien_thoai FROM nguoi_dung WHERE id = ?').get(nd.hoa.id).so_dien_thoai, null);
   assert.ok(loiO(() => nhanSu.suaKtv(nd.ql, nd.hoa.id, { ho_ten: '' })).ho_ten);
-  chan(() => nhanSu.suaKtv(nd.ql, nd.sv.id, { ho_ten: 'Sinh viên' }), 404);
+  chan(() => nhanSu.suaKtv(nd.ql, nd.sv.id, { ho_ten: 'Cán bộ đơn vị' }), 404);
   chan(() => nhanSu.khoaKtv(nd.ql, nd.ql.id), 404);
 });
 

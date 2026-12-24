@@ -47,9 +47,9 @@ test.before(() => {
   const db = layCsdl();
   const them = db.prepare(`INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro, ma_so) VALUES (?, 'x', ?, ?, ?)`);
   const tao = (khoa, email, ten, vaiTro) => { nd[khoa] = { id: them.run(email, ten, vaiTro, khoa).lastInsertRowid, vai_tro: vaiTro, ho_ten: ten }; };
-  tao('ql', 'ql@hust.edu.vn', 'Quản Lý', 'QUAN_LY');
-  tao('ktv', 'ktv@hust.edu.vn', 'Kỹ Thuật', 'KY_THUAT_VIEN');
-  tao('sv', 'sv@sis.hust.edu.vn', 'Sinh Viên', 'SINH_VIEN');
+  tao('ql', 'ql@hmu.edu.vn', 'Quản Lý', 'QUAN_LY');
+  tao('ktv', 'ktv@hmu.edu.vn', 'Kỹ Thuật', 'KY_THUAT_VIEN');
+  tao('sv', 'dv@hmu.edu.vn', 'Cán Bộ Đơn Vị', 'DON_VI_SU_DUNG');
 
   // D3-301 có thiết bị MC-D3301-01 và đã có yêu cầu tham chiếu
   nhaD3 = db.prepare(`INSERT INTO toa_nha (ma_nha, ten_nha) VALUES ('D3', 'Nhà D3')`).run().lastInsertRowid;
@@ -60,12 +60,15 @@ test.before(() => {
   taoYeuCau({ trangThai: 'MOI', thietBi: tbDaDung });
 });
 
-test.after(() => fs.rmSync(THU_MUC_TAM, { recursive: true, force: true }));
+test.after(() => {
+  try { layCsdl().close(); } catch { /* đã đóng */ }
+  fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
+});
 
 function taoYeuCau({ trangThai = 'MOI', thietBi = null, phong = phongD3, loai = loaiMC, ketQua = null, phuongAn = null, ketQuaCuoi = null, tiepNhan = null, hoanThanh = null } = {}) {
   const db = layCsdl();
   const ma = `YC-2026-${String(++soYC).padStart(4, '0')}`;
-  return db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, sinh_vien_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta, trang_thai, ket_qua_kiem_tra, phuong_an,
+  return db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, nguoi_de_nghi_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta, trang_thai, ket_qua_kiem_tra, phuong_an,
                        ket_qua_cuoi, thoi_gian_gui, thoi_gian_tiep_nhan, thoi_gian_hoan_thanh, thoi_gian_cap_nhat)
                      VALUES (?, ?, ?, ?, ?, 'BINH_THUONG', 'Mô tả hư hỏng mẫu', ?, ?, ?, ?, '2026-02-01 08:00:00', ?, ?, '2026-02-01 08:00:00')`)
     .run(ma, nd.sv.id, phong, thietBi, loai, trangThai, ketQua, phuongAn, ketQuaCuoi, tiepNhan, hoanThanh).lastInsertRowid;
@@ -242,7 +245,7 @@ test('không ngừng nhà khi còn phòng đang dùng, không ngừng phòng khi
   dm.moLaiThietBi(nd.ql, tb.id);
 });
 
-test('mục ngừng sử dụng không hiện trong form S02 của SV, mục mới thì hiện', () => {
+test('mục ngừng sử dụng không hiện trong form S02 của ĐVSD, mục mới thì hiện', () => {
   const d8 = layCsdl().prepare(`SELECT id FROM toa_nha WHERE ma_nha = 'D8'`).get().id;
   const p101 = layCsdl().prepare(`SELECT id FROM phong WHERE toa_nha_id = ? AND ma_phong = '101'`).get(d8).id;
   const tb = dm.themThietBi(nd.ql, { ma_tai_san: 'MC-D8101-01', ten_thiet_bi: 'Máy chiếu', loai_thiet_bi_id: loaiMC, phong_id: p101 });

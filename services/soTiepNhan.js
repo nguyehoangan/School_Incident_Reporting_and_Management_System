@@ -46,7 +46,7 @@ function chuoiTruyVan(boLoc) {
   return new URLSearchParams({ tu: boLoc.tu, den: boLoc.den, ...(boLoc.nha ? { nha: boLoc.nha } : {}) }).toString();
 }
 
-// "Từ 01/11/2026 đến 28/11/2026 · Nhà D3" – dòng mô tả bộ lọc trên trang in
+// "Từ 01/11/2026 đến 28/11/2026 · Nhà A1" – dòng mô tả bộ lọc trên trang in
 function moTaBoLoc(boLoc) {
   const ngay = (v) => dinhDang(v);
   let khoang = 'Mọi ngày';
@@ -85,11 +85,12 @@ function danhSach(boLoc) {
     SELECT y.id, y.ma_yeu_cau, y.trang_thai, y.mo_ta, y.ket_qua_kiem_tra, y.phuong_an, y.so_to_trinh,
            y.so_bien_ban_ban_giao, y.ket_qua_cuoi, y.thoi_gian_tiep_nhan, y.thoi_gian_hoan_thanh,
            n.ma_nha, p.ma_phong, l.ten_loai, t.ten_thiet_bi, t.ma_tai_san,
-           ql.ho_ten AS ten_ql, k.ho_ten AS ten_ktv, pc.han_hoan_thanh
+           dv.don_vi, ql.ho_ten AS ten_ql, k.ho_ten AS ten_ktv, pc.han_hoan_thanh
       FROM yeu_cau y
       JOIN phong p ON p.id = y.phong_id
       JOIN toa_nha n ON n.id = p.toa_nha_id
       JOIN loai_thiet_bi l ON l.id = y.loai_thiet_bi_id
+      JOIN nguoi_dung dv ON dv.id = y.nguoi_de_nghi_id
       LEFT JOIN thiet_bi t ON t.id = y.thiet_bi_id
       LEFT JOIN nguoi_dung ql ON ql.id = y.nguoi_tiep_nhan_id
       LEFT JOIN phan_cong pc ON pc.yeu_cau_id = y.id AND pc.con_hieu_luc = 1
@@ -116,7 +117,8 @@ function danhSach(boLoc) {
     thietBi: r.ten_thiet_bi ? `${r.ten_thiet_bi} ${r.ma_tai_san}` : `${r.ten_loai} (không trong DS)`,
     thietBiTen: r.ten_thiet_bi || r.ten_loai,
     thietBiMa: r.ten_thiet_bi ? r.ma_tai_san : '(không trong DS)',
-    donVi: `${r.ma_nha}-${r.ma_phong}`,
+    // Đơn vị sử dụng = đơn vị của cán bộ lập phiếu M.01; kèm nơi đặt thiết bị
+    donVi: [r.don_vi, `${r.ma_nha}-${r.ma_phong}`].filter(Boolean).join(' · '),
     tinhTrang: r.mo_ta,
     xacNhan: tenVietTat(r.ten_ql),
     xacNhanDayDu: r.ten_ql || '',
@@ -127,7 +129,7 @@ function danhSach(boLoc) {
 
 // ---------------------------------------------------------------- Xuất Excel (.csv UTF-8 có BOM)
 // Excel chỉ nhận đúng tiếng Việt khi tệp CSV bắt đầu bằng BOM. Mọi ô đặt trong ngoặc kép; ô bắt đầu bằng = + - @
-// (do sinh viên nhập) được thêm dấu ' để Excel không hiểu thành công thức.
+// (do đơn vị sử dụng nhập) được thêm dấu ' để Excel không hiểu thành công thức.
 function oCsv(v) {
   let s = String(v == null ? '' : v);
   if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;

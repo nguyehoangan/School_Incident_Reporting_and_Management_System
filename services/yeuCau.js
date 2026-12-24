@@ -69,8 +69,8 @@ function timYeuCauTrung({ thietBiId, phongId, loaiId }) {
                        ORDER BY thoi_gian_gui DESC, id DESC LIMIT 1`).get(phongId, loaiId, ...TRANG_THAI_KET_THUC);
   }
   if (!dong) return null;
-  // SV chỉ thấy tên trạng thái dành cho SV (mục 5)
-  return { ma: dong.ma_yeu_cau, trangThai: TRANG_THAI_YEU_CAU[dong.trang_thai].sv };
+  // ĐVSD chỉ thấy tên trạng thái dành cho ĐVSD (mục 5)
+  return { ma: dong.ma_yeu_cau, trangThai: TRANG_THAI_YEU_CAU[dong.trang_thai].dv };
 }
 
 // ---------------------------------------------------------------- Kiểm tra dữ liệu gửi lên (S02)
@@ -134,9 +134,9 @@ function kiemTraYeuCauMoi(body, tepAnh) {
   return { loi, du: { phongId, thietBiId, loaiId, mucDo, moTa, anh } };
 }
 
-// ---------------------------------------------------------------- Bước 1: SV gửi yêu cầu
+// ---------------------------------------------------------------- Bước 1: ĐVSD gửi yêu cầu
 // Sinh mã YC-năm-số (đánh số lại từ 1 mỗi năm), ghi lịch sử, lưu ảnh – trong một transaction.
-function taoYeuCau(sinhVien, du) {
+function taoYeuCau(nguoiDeNghi, du) {
   const db = layCsdl();
   const bayGio = gioVN();
   const nam = bayGio.slice(0, 4);
@@ -147,13 +147,13 @@ function taoYeuCau(sinhVien, du) {
       .get(`YC-${nam}-%`);
     const ma = `YC-${nam}-${String((dong.lon_nhat || 0) + 1).padStart(4, '0')}`;
 
-    const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, sinh_vien_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
+    const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, nguoi_de_nghi_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
                              trang_thai, thoi_gian_gui, thoi_gian_cap_nhat)
                            VALUES (?, ?, ?, ?, ?, ?, ?, 'MOI', ?, ?)`)
-      .run(ma, sinhVien.id, du.phongId, du.thietBiId, du.loaiId, du.mucDo, du.moTa, bayGio, bayGio).lastInsertRowid;
+      .run(ma, nguoiDeNghi.id, du.phongId, du.thietBiId, du.loaiId, du.mucDo, du.moTa, bayGio, bayGio).lastInsertRowid;
 
     db.prepare(`INSERT INTO lich_su_xu_ly (yeu_cau_id, nguoi_thuc_hien_id, tu_trang_thai, den_trang_thai, noi_dung, thoi_gian)
-                VALUES (?, ?, NULL, 'MOI', 'Gửi yêu cầu', ?)`).run(id, sinhVien.id, bayGio);
+                VALUES (?, ?, NULL, 'MOI', 'Gửi yêu cầu', ?)`).run(id, nguoiDeNghi.id, bayGio);
 
     fs.mkdirSync(THU_MUC_ANH, { recursive: true });
     const themAnh = db.prepare(`INSERT INTO anh_dinh_kem (yeu_cau_id, duong_dan, loai_anh, nguoi_tai_id) VALUES (?, ?, 'TRUOC', ?)`);
@@ -161,7 +161,7 @@ function taoYeuCau(sinhVien, du) {
       const ten = `${crypto.randomUUID()}.${a.duoi}`; // BR-12: đổi tên tệp để tránh trùng
       fs.writeFileSync(path.join(THU_MUC_ANH, ten), a.buffer);
       daGhi.push(path.join(THU_MUC_ANH, ten));
-      themAnh.run(id, `/uploads/yeu-cau/${ten}`, sinhVien.id);
+      themAnh.run(id, `/uploads/yeu-cau/${ten}`, nguoiDeNghi.id);
     }
     return { id, ma };
   });
@@ -285,18 +285,18 @@ const BANG_CHUYEN = {
       else if (!ktv) loi.ktv_id = 'Kỹ thuật viên không tồn tại hoặc đã bị khóa';
       const han = kiemTraHan(loi, 'han', d.han, ctx, { batBuoc: true });
       const ghiChuGiaoViec = chuoi(d.ghi_chu_giao_viec);
-      const ghiChuSv = chuoi(d.ghi_chu_sv);
+      const ghiChuDv = chuoi(d.ghi_chu_dv);
       kiemTraDoDai(loi, 'ghi_chu_giao_viec', ghiChuGiaoViec);
-      kiemTraDoDai(loi, 'ghi_chu_sv', ghiChuSv);
+      kiemTraDoDai(loi, 'ghi_chu_dv', ghiChuDv);
       baoLoiTruong(loi);
-      return { ktv, han, ghiChuGiaoViec, ghiChuSv };
+      return { ktv, han, ghiChuGiaoViec, ghiChuDv };
     },
     thucHien(ctx, du) {
       giaoViec(ctx, du.ktv.id, du.han, du.ghiChuGiaoViec);
       return {
         noiDung: noiCau(`Tiếp nhận & phân công cho ${du.ktv.ho_ten}`, `Hạn kiểm tra: ${dinhDang(du.han)}`,
           du.ghiChuGiaoViec && `Ghi chú giao việc: ${du.ghiChuGiaoViec}`),
-        cot: { nguoi_tiep_nhan_id: ctx.nd.id, thoi_gian_tiep_nhan: ctx.bayGio, ...(du.ghiChuSv ? { ghi_chu_ql: du.ghiChuSv } : {}) },
+        cot: { nguoi_tiep_nhan_id: ctx.nd.id, thoi_gian_tiep_nhan: ctx.bayGio, ...(du.ghiChuDv ? { ghi_chu_ql: du.ghiChuDv } : {}) },
       };
     },
   },
@@ -316,10 +316,10 @@ const BANG_CHUYEN = {
     },
   },
 
-  // MOI -> DA_HUY · SV chủ yêu cầu · –
+  // MOI -> DA_HUY · ĐVSD chủ yêu cầu · –
   huy: {
-    tu: 'MOI', den: 'DA_HUY', vaiTro: 'SINH_VIEN', ten: 'Hủy yêu cầu',
-    thucHien() { return { noiDung: 'Sinh viên hủy yêu cầu' }; },
+    tu: 'MOI', den: 'DA_HUY', vaiTro: 'DON_VI_SU_DUNG', ten: 'Hủy yêu cầu',
+    thucHien() { return { noiDung: 'Đơn vị sử dụng hủy yêu cầu' }; },
   },
 
   // DA_PHAN_CONG -> DA_PHAN_CONG · QL · KTV mới
@@ -504,10 +504,10 @@ const BANG_CHUYEN = {
   },
 };
 
-// BR-04: SV chỉ thao tác yêu cầu của mình; KTV chỉ thao tác việc có phân công đang hiệu lực của mình.
+// BR-04: ĐVSD chỉ thao tác yêu cầu của mình; KTV chỉ thao tác việc có phân công đang hiệu lực của mình.
 function coQuyenVoiYeuCau(nguoiDung, yc, pc) {
   if (nguoiDung.vai_tro === 'QUAN_LY') return true;
-  if (nguoiDung.vai_tro === 'SINH_VIEN') return yc.sinh_vien_id === nguoiDung.id;
+  if (nguoiDung.vai_tro === 'DON_VI_SU_DUNG') return yc.nguoi_de_nghi_id === nguoiDung.id;
   if (nguoiDung.vai_tro === 'KY_THUAT_VIEN') return !!pc && pc.ktv_id === nguoiDung.id;
   return false;
 }
@@ -565,30 +565,30 @@ function thucHienHanhDong(nguoiDung, yeuCauId, hanhDong, duLieu = {}) {
   }
 }
 
-// Bước 2c: SV hủy (giữ tên hàm cũ cho routes/sinhVien.js)
-function huyYeuCau(sinhVien, yeuCauId) {
-  return thucHienHanhDong(sinhVien, yeuCauId, 'huy');
+// Bước 2c: ĐVSD hủy (giữ tên hàm cũ cho routes/donVi.js)
+function huyYeuCau(nguoiDeNghi, yeuCauId) {
+  return thucHienHanhDong(nguoiDeNghi, yeuCauId, 'huy');
 }
 
-// Q02 – trạng thái Đang xử lý: QL cập nhật "Ghi chú cho SV". Không đổi trạng thái nhưng vẫn ghi lịch sử để truy vết.
+// Q02 – trạng thái Đang xử lý: QL cập nhật "Ghi chú cho đơn vị". Không đổi trạng thái nhưng vẫn ghi lịch sử để truy vết.
 const TRANG_THAI_SUA_GHI_CHU_SV = ['DANG_SUA'];
-function capNhatGhiChuSv(nguoiDung, yeuCauId, ghiChu) {
+function capNhatGhiChuDv(nguoiDung, yeuCauId, ghiChu) {
   if (!nguoiDung || nguoiDung.vai_tro !== 'QUAN_LY') throw new LoiNghiepVu('Bạn không có quyền cập nhật ghi chú.', { ma: 403 });
   const db = layCsdl();
   return db.transaction(() => {
     const yc = db.prepare('SELECT id, ma_yeu_cau, trang_thai FROM yeu_cau WHERE id = ?').get(yeuCauId);
     if (!yc) throw new LoiNghiepVu('Không tìm thấy yêu cầu.', { ma: 404 });
     if (!TRANG_THAI_SUA_GHI_CHU_SV.includes(yc.trang_thai)) {
-      throw new LoiNghiepVu('Chỉ cập nhật ghi chú cho SV khi yêu cầu đang xử lý.', { ma: 409 });
+      throw new LoiNghiepVu('Chỉ cập nhật ghi chú cho đơn vị khi yêu cầu đang xử lý.', { ma: 409 });
     }
     const loi = {};
     const g = chuoi(ghiChu);
-    if (!g) loi.ghi_chu_sv = TRONG; else kiemTraDoDai(loi, 'ghi_chu_sv', g);
+    if (!g) loi.ghi_chu_dv = TRONG; else kiemTraDoDai(loi, 'ghi_chu_dv', g);
     baoLoiTruong(loi);
     const bayGio = gioVN();
     db.prepare('UPDATE yeu_cau SET ghi_chu_ql = ?, thoi_gian_cap_nhat = ? WHERE id = ?').run(g, bayGio, yc.id);
     db.prepare(`INSERT INTO lich_su_xu_ly (yeu_cau_id, nguoi_thuc_hien_id, tu_trang_thai, den_trang_thai, noi_dung, thoi_gian)
-                VALUES (?, ?, ?, ?, ?, ?)`).run(yc.id, nguoiDung.id, yc.trang_thai, yc.trang_thai, `Cập nhật ghi chú cho SV: ${g}`, bayGio);
+                VALUES (?, ?, ?, ?, ?, ?)`).run(yc.id, nguoiDung.id, yc.trang_thai, yc.trang_thai, `Cập nhật ghi chú cho đơn vị: ${g}`, bayGio);
     return { id: yc.id, ma: yc.ma_yeu_cau };
   })();
 }
@@ -626,5 +626,5 @@ module.exports = {
   LoiNghiepVu, ANH, MO_TA, TRANG_THAI_KET_THUC, TRANG_THAI_DANG_LAM, TINH_TRANG_SAU_CUNG, LY_DO_TOI_THIEU,
   BANG_CHUYEN, TRANG_THAI_SUA_GHI_CHU_SV,
   layDanhMucChoForm, timYeuCauTrung, kiemTraYeuCauMoi, taoYeuCau, huyYeuCau,
-  thucHienHanhDong, cacHanhDongHopLe, phanCongHienTai, capNhatGhiChuSv, goiYKtv,
+  thucHienHanhDong, cacHanhDongHopLe, phanCongHienTai, capNhatGhiChuDv, goiYKtv,
 };

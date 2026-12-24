@@ -37,10 +37,10 @@ test.before(async () => {
   const hash = bcrypt.hashSync(MAT_KHAU, 4);
   const them = db.prepare(`INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro, ma_so, trang_thai) VALUES (?, ?, ?, ?, ?, 'HOAT_DONG')`);
   const tao = (khoa, email, ten, vaiTro, maSo) => { nd[khoa] = { id: them.run(email, hash, ten, vaiTro, maSo).lastInsertRowid, email, ho_ten: ten, vai_tro: vaiTro }; };
-  tao('ql', 'ql@hust.edu.vn', 'Quản Lý', 'QUAN_LY', 'NV1');
-  tao('binh', 'binh@hust.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN', 'NV2');
-  tao('hoa', 'hoa@hust.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN', 'NV3');
-  tao('an', 'an.nh225001@sis.hust.edu.vn', 'Nguyễn Hoàng An', 'SINH_VIEN', '20225001');
+  tao('ql', 'ql@hmu.edu.vn', 'Quản Lý', 'QUAN_LY', 'NV1');
+  tao('binh', 'binh@hmu.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN', 'NV2');
+  tao('hoa', 'hoa@hmu.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN', 'NV3');
+  tao('an', 'an.nh225001@hmu.edu.vn', 'Đỗ Thu Trang', 'DON_VI_SU_DUNG', '20225001');
 
   const d3 = db.prepare(`INSERT INTO toa_nha (ma_nha, ten_nha) VALUES ('D3', 'Nhà D3')`).run().lastInsertRowid;
   const d5 = db.prepare(`INSERT INTO toa_nha (ma_nha, ten_nha) VALUES ('D5', 'Nhà D5')`).run().lastInsertRowid;
@@ -60,6 +60,7 @@ test.after(() => {
   for (const a of layCsdl().prepare('SELECT duong_dan FROM anh_dinh_kem WHERE loai_anh = ?').all('SAU')) {
     fs.rmSync(path.join(GOC_DU_AN, a.duong_dan), { force: true }); // ảnh do test ghi vào uploads/yeu-cau
   }
+  try { layCsdl().close(); } catch { /* đã đóng */ }
   fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
 });
 
@@ -77,7 +78,7 @@ function taoViec({ tt = 'DA_PHAN_CONG', ktv = 'binh', phong = phongD3, mucDo = '
       .run(`MC-${soTB}`, loaiMC, phong).lastInsertRowid;
   }
   const ma = `YC-2026-${String(++soYC).padStart(4, '0')}`;
-  const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, sinh_vien_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
+  const id = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, nguoi_de_nghi_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta,
                            trang_thai, thoi_gian_gui, thoi_gian_cap_nhat) VALUES (?, ?, ?, ?, ?, ?, 'Máy chiếu không lên hình', 'MOI', ?, ?)`)
     .run(ma, nd.an.id, phong, thietBi, loaiMC, mucDo, t, t).lastInsertRowid;
   db.prepare(`INSERT INTO lich_su_xu_ly (yeu_cau_id, nguoi_thuc_hien_id, tu_trang_thai, den_trang_thai, noi_dung, thoi_gian)
@@ -137,7 +138,7 @@ async function theoDoi(phien, r) {
 const viTri = (html, chuoi) => { const i = html.indexOf(chuoi); assert.ok(i >= 0, `phải có "${chuoi}"`); return i; };
 
 // ================================================================ Quyền truy cập
-test('Chỉ KTV vào được /ky-thuat-vien: chưa đăng nhập → đăng nhập; SV, QL → 403', async () => {
+test('Chỉ KTV vào được /ky-thuat-vien: chưa đăng nhập → đăng nhập; ĐVSD, QL → 403', async () => {
   const an = await fetch(`${goc}/ky-thuat-vien/viec`, { redirect: 'manual' });
   assert.equal(an.status, 302);
   assert.equal(new URL(an.headers.get('location'), goc).pathname, '/dang-nhap');
@@ -223,15 +224,15 @@ test('BR-04: sau khi QL đổi người / yêu cầu làm lại cho KTV khác th
 });
 
 // ================================================================ K02
-test('K02: hiện thông tin yêu cầu, ghi chú giao việc, KHÔNG hiện email SV; chưa có phần II thì chưa có nút In M.01; chọn được "Không khắc phục"', async () => {
+test('K02: hiện thông tin yêu cầu, ghi chú giao việc, KHÔNG hiện email ĐVSD; chưa có phần II thì chưa có nút In M.01; chọn được "Không khắc phục"', async () => {
   const v = taoViec({ tt: 'DANG_SUA', mucDo: 'KHAN_CAP' });
   const binh = await dangNhap('binh');
   const html = await thanTrang(await binh.get(`/ky-thuat-vien/viec/${v.id}`));
   assert.ok(html.includes('Máy chiếu không lên hình'));
   assert.ok(html.includes('Mang bóng dự phòng'), 'ghi chú giao việc');
   assert.ok(html.includes('Quản Lý'), 'người giao');
-  assert.ok(html.includes('Nguyễn Hoàng An') && html.includes('20225001'));
-  assert.ok(!html.includes(nd.an.email) && !html.includes('@sis.hust.edu.vn'), 'không lộ email SV');
+  assert.ok(html.includes('Đỗ Thu Trang') && html.includes('20225001'));
+  assert.ok(!html.includes(nd.an.email) , 'không lộ email ĐVSD');
   assert.ok(!html.includes('nut-in-m01') && !html.includes('nut-in-m04'), 'SPEC 8 – K02: In M.01 khi đã có phần II, In M.04 khi đã lập biên bản');
   assert.match(html, /value="KHONG_KHAC_PHUC"\s*>/, 'nhánh "Không khắc phục tại chỗ" đã mở');
   assert.ok(!/value="KHONG_KHAC_PHUC"[^>]*disabled/.test(html));

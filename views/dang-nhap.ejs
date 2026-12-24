@@ -5,7 +5,7 @@
   <main class="nen-dang-nhap">
     <form class="hop-dang-nhap" method="post" action="/dang-nhap" novalidate>
       <h1 class="hop-dang-nhap__tieu-de">Đăng nhập</h1>
-      <p class="hop-dang-nhap__goi-y">Sử dụng email trường để đăng nhập</p>
+      <p class="hop-dang-nhap__goi-y">Sử dụng email Trường Đại học Y Hà Nội để đăng nhập</p>
 
       <% if (loi) { %>
       <div class="thong-bao-loi" role="alert"><%= loi %></div>
@@ -13,7 +13,7 @@
 
       <label class="nhan" for="email">Email trường <span class="bat-buoc">*</span></label>
       <input class="o-nhap" id="email" name="email" type="email" value="<%= email %>"
-             placeholder="ten.mssv@sis.hust.edu.vn" autocomplete="username" required <%= loi ? '' : 'autofocus' %>>
+             placeholder="ten.canbo@hmu.edu.vn" autocomplete="username" required <%= loi ? '' : 'autofocus' %>>
 
       <label class="nhan" for="mat_khau">Mật khẩu <span class="bat-buoc">*</span></label>
       <div class="o-mat-khau">
@@ -23,7 +23,7 @@
       </div>
 
       <button type="submit" class="nut-chinh nut-chinh--rong">Đăng nhập</button>
-      <p class="hop-dang-nhap__chu-thich">Dùng email @sis.hust.edu.vn (SV) hoặc @hust.edu.vn</p>
+      <p class="hop-dang-nhap__chu-thich">Dùng email cán bộ @hmu.edu.vn (đơn vị sử dụng, P. QT&amp;VT)</p>
     </form>
   </main>
 </div>

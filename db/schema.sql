@@ -7,8 +7,9 @@ CREATE TABLE nguoi_dung (
   email           TEXT    NOT NULL UNIQUE,
   mat_khau_hash   TEXT    NOT NULL,
   ho_ten          TEXT    NOT NULL,
-  vai_tro         TEXT    NOT NULL CHECK (vai_tro IN ('SINH_VIEN','QUAN_LY','KY_THUAT_VIEN')),
-  ma_so           TEXT,
+  vai_tro         TEXT    NOT NULL CHECK (vai_tro IN ('DON_VI_SU_DUNG','QUAN_LY','KY_THUAT_VIEN')),
+  ma_so           TEXT,            -- mã cán bộ
+  don_vi          TEXT,            -- đơn vị công tác (Bộ môn, Khoa, Phòng…); bắt buộc với ĐVSD
   so_dien_thoai   TEXT,
   trang_thai      TEXT    NOT NULL DEFAULT 'HOAT_DONG' CHECK (trang_thai IN ('HOAT_DONG','KHOA'))
 );
@@ -53,7 +54,7 @@ CREATE TABLE thiet_bi (
 CREATE TABLE yeu_cau (
   id                   INTEGER PRIMARY KEY,
   ma_yeu_cau           TEXT    NOT NULL UNIQUE,          -- YC-YYYY-NNNN
-  sinh_vien_id         INTEGER NOT NULL REFERENCES nguoi_dung(id),
+  nguoi_de_nghi_id     INTEGER NOT NULL REFERENCES nguoi_dung(id),   -- cán bộ ĐVSD lập phiếu M.01
   phong_id             INTEGER NOT NULL REFERENCES phong(id),
   thiet_bi_id          INTEGER REFERENCES thiet_bi(id),   -- rỗng = "Không có trong danh sách"
   loai_thiet_bi_id     INTEGER NOT NULL REFERENCES loai_thiet_bi(id),
@@ -145,7 +146,7 @@ BEGIN SELECT RAISE(ABORT, 'lich_su_xu_ly chi duoc them, khong duoc xoa'); END;
 CREATE INDEX ix_phong_nha        ON phong(toa_nha_id);
 CREATE INDEX ix_thiet_bi_phong   ON thiet_bi(phong_id);
 CREATE INDEX ix_yeu_cau_tt       ON yeu_cau(trang_thai);
-CREATE INDEX ix_yeu_cau_sv       ON yeu_cau(sinh_vien_id);
+CREATE INDEX ix_yeu_cau_dvsd     ON yeu_cau(nguoi_de_nghi_id);
 CREATE INDEX ix_yeu_cau_phong    ON yeu_cau(phong_id);
 CREATE INDEX ix_phan_cong_ktv    ON phan_cong(ktv_id, con_hieu_luc);
 CREATE INDEX ix_lich_su_yeu_cau  ON lich_su_xu_ly(yeu_cau_id);

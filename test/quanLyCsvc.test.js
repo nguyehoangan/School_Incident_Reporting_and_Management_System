@@ -32,10 +32,10 @@ test.before(async () => {
   const hash = bcrypt.hashSync(MAT_KHAU, 4);
   const them = db.prepare(`INSERT INTO nguoi_dung (email, mat_khau_hash, ho_ten, vai_tro, ma_so, trang_thai) VALUES (?, ?, ?, ?, ?, 'HOAT_DONG')`);
   const tao = (khoa, email, ten, vaiTro) => { nd[khoa] = { id: them.run(email, hash, ten, vaiTro, khoa).lastInsertRowid, email, ho_ten: ten, vai_tro: vaiTro }; };
-  tao('ql', 'ql@hust.edu.vn', 'Quản Lý', 'QUAN_LY');
-  tao('binh', 'binh@hust.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN');
-  tao('hoa', 'hoa@hust.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN');
-  tao('an', 'an.nh225001@sis.hust.edu.vn', 'Nguyễn Hoàng An', 'SINH_VIEN');
+  tao('ql', 'ql@hmu.edu.vn', 'Quản Lý', 'QUAN_LY');
+  tao('binh', 'binh@hmu.edu.vn', 'Trần Văn Bình', 'KY_THUAT_VIEN');
+  tao('hoa', 'hoa@hmu.edu.vn', 'Lê Thị Hoa', 'KY_THUAT_VIEN');
+  tao('an', 'an.nh225001@hmu.edu.vn', 'Đỗ Thu Trang', 'DON_VI_SU_DUNG');
 
   id.d3 = db.prepare(`INSERT INTO toa_nha (ma_nha, ten_nha) VALUES ('D3', 'Nhà D3')`).run().lastInsertRowid;
   id.p301 = db.prepare(`INSERT INTO phong (toa_nha_id, ma_phong, tang) VALUES (?, '301', 3)`).run(id.d3).lastInsertRowid;
@@ -46,7 +46,7 @@ test.before(async () => {
 
   // Một yêu cầu đã được tham chiếu và đang giao cho Bình (Đã phân công)
   const t = gioVN();
-  id.yc = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, sinh_vien_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta, trang_thai, thoi_gian_gui, thoi_gian_cap_nhat)
+  id.yc = db.prepare(`INSERT INTO yeu_cau (ma_yeu_cau, nguoi_de_nghi_id, phong_id, thiet_bi_id, loai_thiet_bi_id, muc_do, mo_ta, trang_thai, thoi_gian_gui, thoi_gian_cap_nhat)
                       VALUES ('YC-2026-0001', ?, ?, ?, ?, 'BINH_THUONG', 'Máy chiếu không lên hình', 'MOI', ?, ?)`).run(nd.an.id, id.p301, id.tb, id.mc, t, t).lastInsertRowid;
   db.prepare(`INSERT INTO lich_su_xu_ly (yeu_cau_id, nguoi_thuc_hien_id, tu_trang_thai, den_trang_thai, noi_dung, thoi_gian) VALUES (?, ?, NULL, 'MOI', 'Gửi yêu cầu', ?)`).run(id.yc, nd.an.id, t);
   lam(nd.ql, id.yc, 'phanCong', { ktv_id: nd.binh.id, han: gioVN(new Date(Date.now() + 48 * 3600e3)).slice(0, 16).replace(' ', 'T') });
@@ -56,7 +56,11 @@ test.before(async () => {
   goc = `http://127.0.0.1:${server.address().port}`;
 });
 
-test.after(() => { server.close(); fs.rmSync(THU_MUC_TAM, { recursive: true, force: true }); });
+test.after(() => {
+  server.close();
+  try { layCsdl().close(); } catch { /* đã đóng */ }
+  fs.rmSync(THU_MUC_TAM, { recursive: true, force: true });
+});
 
 // ---------------------------------------------------------------- Công cụ
 const dem = (sql, ...ts) => layCsdl().prepare(sql).get(...ts).n;
@@ -92,7 +96,7 @@ const DUONG_DAN_QL = ['/quan-ly/phan-cong', '/quan-ly/phan-cong?tab=cong-viec', 
   '/quan-ly/co-so-vat-chat?tab=loai', '/quan-ly/co-so-vat-chat?tab=thiet-bi', '/quan-ly/ky-thuat-vien'];
 
 // ---------------------------------------------------------------- Quyền (BR-02)
-test('chưa đăng nhập thì chuyển về đăng nhập; SV và KTV gõ thẳng đường dẫn Q03/Q04/Q05 bị chặn 403', async () => {
+test('chưa đăng nhập thì chuyển về đăng nhập; ĐVSD và KTV gõ thẳng đường dẫn Q03/Q04/Q05 bị chặn 403', async () => {
   for (const duong of DUONG_DAN_QL) {
     const r = await fetch(goc + duong, { redirect: 'manual' });
     assert.equal(r.status, 302);
@@ -105,7 +109,7 @@ test('chưa đăng nhập thì chuyển về đăng nhập; SV và KTV gõ thẳ
     assert.equal((await p.post('/quan-ly/co-so-vat-chat/nha', { ma_nha: 'X9', ten_nha: 'Nhà X9' })).status, 403);
     assert.equal((await p.post(`/quan-ly/co-so-vat-chat/phong/${id.p301}/xoa`)).status, 403);
     assert.equal((await p.post(`/quan-ly/ky-thuat-vien/${nd.binh.id}/khoa`)).status, 403);
-    assert.equal((await p.post('/quan-ly/ky-thuat-vien', { ho_ten: 'A B', email: 'ab@hust.edu.vn', mat_khau: '123456' })).status, 403);
+    assert.equal((await p.post('/quan-ly/ky-thuat-vien', { ho_ten: 'A B', email: 'ab@hmu.edu.vn', mat_khau: '123456' })).status, 403);
     assert.equal((await p.post(`/quan-ly/phan-cong/khu-vuc/${nd.binh.id}`, { nha: [] })).status, 403);
   }
   assert.equal(dem(`SELECT COUNT(*) n FROM toa_nha WHERE ma_nha = 'X9'`), 0);
@@ -122,7 +126,7 @@ test('QL mở được các trang Q03, Q04, Q05 (kể cả các tab)', async () 
   let html = await thanTrang(await ql.get('/quan-ly/phan-cong'));
   assert.match(html, /Khu vực phụ trách/);
   assert.match(html, /Xem theo nhà/);
-  assert.match(html, /ktv\.|binh@hust\.edu\.vn/);
+  assert.match(html, /ktv\.|binh@hmu\.edu\.vn/);
   html = await thanTrang(await ql.get('/quan-ly/phan-cong?tab=cong-viec'));
   assert.match(html, /YC-2026-0001/);
   assert.match(html, /Hiện cả bản ghi cũ/);
@@ -210,19 +214,19 @@ test('Q05: thêm KTV (đăng nhập được bằng mật khẩu ban đầu); em
   let r = await ql.post('/quan-ly/ky-thuat-vien', { ho_ten: 'Vũ Văn Nam', email: 'nam@gmail.com', so_dien_thoai: '', mat_khau: '123' });
   assert.equal(r.status, 422);
   let html = await thanTrang(r);
-  assert.match(html, /id="loi-email">Email kỹ thuật viên phải có đuôi @hust\.edu\.vn</);
+  assert.match(html, /id="loi-email">Email kỹ thuật viên phải có đuôi @hmu\.edu\.vn</);
   assert.match(html, /id="loi-mat_khau">Mật khẩu ban đầu cần ít nhất 6 ký tự</);
   assert.doesNotMatch(html, /value="123"/, 'không in lại mật khẩu đã nhập');
 
-  r = await ql.post('/quan-ly/ky-thuat-vien', { ho_ten: 'Vũ Văn Nam', email: 'binh@hust.edu.vn', mat_khau: 'matkhau9' });
+  r = await ql.post('/quan-ly/ky-thuat-vien', { ho_ten: 'Vũ Văn Nam', email: 'binh@hmu.edu.vn', mat_khau: 'matkhau9' });
   assert.equal(r.status, 422);
-  assert.match(await thanTrang(r), /id="loi-email">Email binh@hust\.edu\.vn đã có tài khoản</);
+  assert.match(await thanTrang(r), /id="loi-email">Email binh@hmu\.edu\.vn đã có tài khoản</);
 
-  html = await thanTrang(await ql.postRoiXem('/quan-ly/ky-thuat-vien', { ho_ten: 'Vũ Văn Nam', email: 'nam@hust.edu.vn', so_dien_thoai: '0912345678', mat_khau: 'matkhau9' }));
+  html = await thanTrang(await ql.postRoiXem('/quan-ly/ky-thuat-vien', { ho_ten: 'Vũ Văn Nam', email: 'nam@hmu.edu.vn', so_dien_thoai: '0912345678', mat_khau: 'matkhau9' }));
   assert.match(html, /Đã thêm kỹ thuật viên Vũ Văn Nam\./);
-  assert.match(html, /nam@hust\.edu\.vn/);
+  assert.match(html, /nam@hmu\.edu\.vn/);
 
-  const moi = await dangNhap('nam@hust.edu.vn', 'matkhau9');
+  const moi = await dangNhap('nam@hmu.edu.vn', 'matkhau9');
   assert.ok(moi.dangNhapDuoc, 'KTV mới đăng nhập được bằng mật khẩu ban đầu');
   assert.equal((await moi.get('/ky-thuat-vien/viec')).status, 200);
 });

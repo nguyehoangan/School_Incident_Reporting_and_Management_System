@@ -34,7 +34,7 @@
       <h2 class="the-trang__tieu-de" id="k-tt">Thông tin công việc</h2>
       <dl class="dong-tt">
         <dt>Thời gian gửi</dt><dd><%= dinhDang(yc.thoi_gian_gui) %></dd>
-        <dt>Sinh viên báo</dt><dd><%= yc.ten_sv %> · <%= yc.mssv %></dd>
+        <dt>Đơn vị đề nghị</dt><dd><%= yc.don_vi || '' %> · <%= yc.ten_nguoi_de_nghi %> (<%= yc.ma_can_bo %>)</dd>
         <dt>Nhà – Phòng</dt><dd><%= yc.ma_nha %> – <%= phong %></dd>
         <dt>Thiết bị</dt>
         <dd>

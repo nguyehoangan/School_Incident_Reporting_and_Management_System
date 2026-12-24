@@ -87,7 +87,7 @@
   }
   danhLaiSo();
 
-  // ---------- Ảnh sau sửa (0–3 tấm, JPG/PNG, ≤ 5 MB), kiểm tra như ảnh của SV
+  // ---------- Ảnh sau sửa (0–3 tấm, JPG/PNG, ≤ 5 MB), kiểm tra như ảnh của ĐVSD
   var chon = []; // { file, url }
   function ganLoiAnh(noiDung) {
     loiAnh.textContent = noiDung || '';

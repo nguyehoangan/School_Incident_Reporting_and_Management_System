@@ -41,7 +41,7 @@
       <h2 class="the-trang__tieu-de" id="k1">1. Thông tin yêu cầu</h2>
       <dl class="dong-tt">
         <dt>Thời gian gửi</dt><dd><%= dinhDang(yc.thoi_gian_gui) %></dd>
-        <dt>Sinh viên</dt><dd><%= yc.ten_sv %> · <%= yc.mssv %> · <%= yc.email_sv %></dd>
+        <dt>Đơn vị đề nghị</dt><dd><%= yc.don_vi || '' %> · <%= yc.ten_nguoi_de_nghi %> (<%= yc.ma_can_bo %>) · <%= yc.email_nguoi_de_nghi %></dd>
         <dt>Nhà – Phòng</dt><dd><%= yc.ma_nha %> – <%= phong %></dd>
         <dt>Thiết bị</dt>
         <dd>
@@ -58,7 +58,7 @@
         <% if (pc && tt !== 'MOI') { %>
         <dt>KTV</dt><dd><%= pc.ten_ktv %> · giao <%= dinhDang(pc.thoi_gian_giao) %></dd>
         <% } %>
-        <% if (yc.ghi_chu_ql) { %><dt>Ghi chú cho SV</dt><dd class="xuong-dong"><%= yc.ghi_chu_ql %></dd><% } %>
+        <% if (yc.ghi_chu_ql) { %><dt>Ghi chú cho đơn vị</dt><dd class="xuong-dong"><%= yc.ghi_chu_ql %></dd><% } %>
         <dt>Ảnh</dt>
         <dd>
           <% if (anhTruoc.length) { %>
@@ -95,10 +95,10 @@
               <% if (loi('phan-cong', 'ghi_chu_giao_viec')) { %><p class="loi-truong"><%= loi('phan-cong', 'ghi_chu_giao_viec') %></p><% } %>
             </div>
           </div>
-          <div class="truong <%= loi('phan-cong', 'ghi_chu_sv') ? 'co-loi' : '' %>">
-            <label class="nhan" for="pc-sv">Ghi chú cho sinh viên</label>
-            <input class="o-nhap" id="pc-sv" name="ghi_chu_sv" maxlength="1000" value="<%= gt('phan-cong', 'ghi_chu_sv', '') %>" placeholder="Ví dụ: Đã tiếp nhận, KTV sẽ kiểm tra trong buổi sáng.">
-            <% if (loi('phan-cong', 'ghi_chu_sv')) { %><p class="loi-truong"><%= loi('phan-cong', 'ghi_chu_sv') %></p><% } %>
+          <div class="truong <%= loi('phan-cong', 'ghi_chu_dv') ? 'co-loi' : '' %>">
+            <label class="nhan" for="pc-dv">Ghi chú cho đơn vị sử dụng</label>
+            <input class="o-nhap" id="pc-dv" name="ghi_chu_dv" maxlength="1000" value="<%= gt('phan-cong', 'ghi_chu_dv', '') %>" placeholder="Ví dụ: Đã tiếp nhận, KTV sẽ kiểm tra trong buổi sáng.">
+            <% if (loi('phan-cong', 'ghi_chu_dv')) { %><p class="loi-truong"><%= loi('phan-cong', 'ghi_chu_dv') %></p><% } %>
           </div>
           <div class="hang-nut">
             <button type="submit" class="nut-xanh" <%= goiY.length ? '' : 'disabled' %>>Tiếp nhận &amp; phân công</button>
@@ -128,13 +128,13 @@
           <% if (batDauLuc) { %><dt>Bắt đầu kiểm tra</dt><dd><%= dinhDang(batDauLuc) %></dd><% } %>
           <% if (pc) { %><dt>Hạn kiểm tra</dt><dd><%= dinhDang(pc.han_hoan_thanh) %><% if (quaHan) { %> <span class="qua-han">Quá hạn</span><% } %></dd><% } %>
         </dl>
-        <p class="goi-y">KTV đang kiểm tra, sửa chữa. Quản lý chỉ xem và có thể cập nhật ghi chú cho sinh viên.</p>
+        <p class="goi-y">KTV đang kiểm tra, sửa chữa. Quản lý chỉ xem và có thể cập nhật ghi chú cho đơn vị sử dụng.</p>
         <% if (suaGhiChuSv) { %>
-        <form method="post" action="/quan-ly/yeu-cau/<%= yc.id %>/ghi-chu-sv" class="form-ql">
-          <div class="truong <%= loi('ghi-chu-sv', 'ghi_chu_sv') ? 'co-loi' : '' %>">
-            <label class="nhan" for="gc-sv">Ghi chú cho sinh viên</label>
-            <input class="o-nhap" id="gc-sv" name="ghi_chu_sv" maxlength="1000" required value="<%= gt('ghi-chu-sv', 'ghi_chu_sv', yc.ghi_chu_ql || '') %>">
-            <% if (loi('ghi-chu-sv', 'ghi_chu_sv')) { %><p class="loi-truong"><%= loi('ghi-chu-sv', 'ghi_chu_sv') %></p><% } %>
+        <form method="post" action="/quan-ly/yeu-cau/<%= yc.id %>/ghi-chu-dv" class="form-ql">
+          <div class="truong <%= loi('ghi-chu-dv', 'ghi_chu_dv') ? 'co-loi' : '' %>">
+            <label class="nhan" for="gc-dv">Ghi chú cho đơn vị sử dụng</label>
+            <input class="o-nhap" id="gc-dv" name="ghi_chu_dv" maxlength="1000" required value="<%= gt('ghi-chu-dv', 'ghi_chu_dv', yc.ghi_chu_ql || '') %>">
+            <% if (loi('ghi-chu-dv', 'ghi_chu_dv')) { %><p class="loi-truong"><%= loi('ghi-chu-dv', 'ghi_chu_dv') %></p><% } %>
           </div>
           <div class="hang-nut"><button type="submit" class="nut-xanh">Cập nhật ghi chú</button></div>
         </form>
@@ -263,7 +263,7 @@
           <% } else if (tt === 'TU_CHOI') { %>
           <dt>Lý do từ chối</dt><dd class="xuong-dong"><%= yc.ly_do_tu_choi %></dd>
           <% } else { %>
-          <dt>Trạng thái</dt><dd>Sinh viên đã hủy yêu cầu.</dd>
+          <dt>Trạng thái</dt><dd>Đơn vị sử dụng đã hủy yêu cầu.</dd>
           <% } %>
         </dl>
         <% if (tt === 'HOAN_THANH' && noiDungSua.length) { %>
@@ -326,7 +326,7 @@
       <label class="nhan" for="tc-ly-do">Lý do từ chối <span class="bat-buoc">*</span></label>
       <textarea class="o-nhap" id="tc-ly-do" name="ly_do" rows="3" required minlength="<%= lyDoToiThieu %>" maxlength="1000" placeholder="Ví dụ: Trùng với yêu cầu YC-2026-0010"><%= gt('tu-choi', 'ly_do', '') %></textarea>
       <% if (loi('tu-choi', 'ly_do')) { %><p class="loi-truong"><%= loi('tu-choi', 'ly_do') %></p><% } %>
-      <p class="goi-y">Bắt buộc, ít nhất <%= lyDoToiThieu %> ký tự. Sinh viên sẽ thấy lý do này.</p>
+      <p class="goi-y">Bắt buộc, ít nhất <%= lyDoToiThieu %> ký tự. Đơn vị sử dụng sẽ thấy lý do này.</p>
     </div>
     <div class="hop-thoai__nut">
       <button type="button" class="nut-vien-xam" data-dong>Hủy</button>
